@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="332" viewBox="0 0 816 332"
+     role="img" aria-labelledby="stack-title stack-desc" font-family="Tahoma, Arial, sans-serif" fill="#191f27">
+  <title id="stack-title">Airline reservation system: three-tier schematic</title>
+  <desc id="stack-desc">A browser workstation presents HTML, CSS and JavaScript. In this example it calls
+    an optional .NET API, which reads and writes PostgreSQL. Offline, local JavaScript handles the
+    reservation logic and uses browser storage; neither a backend nor a network is needed.</desc>
+  <style>
+    .type { font-family: "Courier New", monospace; font-weight: bold; }
+    .tier { font-size: 24px; font-weight: bold; fill: #182b55; }
+  </style>
+
+  <rect x="1" y="1" width="814" height="330" fill="#eae9df" stroke="#23272c" stroke-width="2"/>
+  <rect x="22" y="16" width="80" height="28" fill="#182b55"/>
+  <text x="62" y="36" text-anchor="middle" class="type" font-size="16" fill="#fff">FIG. 01</text>
+  <text x="116" y="39" font-size="26" font-weight="bold">Airline reservation system</text>
+  <text x="792" y="36" text-anchor="end" class="type" font-size="16">THREE-TIER SCHEMATIC</text>
+  <path d="M22 58H794 M22 62H794" stroke="#303b4e"/>
+
+  <g text-anchor="middle" class="type" font-size="16" fill="#182b55">
+    <path d="M315 99V85H430 M671 85H787V99" fill="none" stroke="#182b55" stroke-width="2"/>
+    <text x="551" y="90">OPTIONAL BACKEND EXAMPLE</text>
+    <text x="281" y="150">Local API</text>
+    <text x="551" y="150">Read / write</text>
+  </g>
+  <g fill="#182b55" stroke="#182b55">
+    <path d="M194 163H252V180H368 M454 163H532V180H648" fill="none" stroke-width="3"/>
+    <path d="M370 180l-11-6v12z M649 180l-11-6v12z"/>
+  </g>
+
+  <g id="workstation" transform="translate(68 111)" shape-rendering="crispEdges" stroke="#222930" stroke-width="2">
+    <path d="M8 11H12V7H113V10H120V13H126V72H122V77H112V80H12V77H8Z" fill="#c3c4b8"/>
+    <path d="M105 8H113V10H120V13H126V72H122V77H112V15H109V11H105Z" fill="#8a8e88"/>
+    <path d="M11 74V13H15V10H101" fill="none" stroke="#ffffea"/>
+    <path d="M16 77H108V18" fill="none" stroke="#74796f"/>
+    <rect x="19" y="18" width="82" height="46" fill="#175052"/>
+    <path d="M20 63V19H100" fill="none" stroke="#586566" stroke-width="3"/>
+    <path d="M20 65H102V19" fill="none" stroke="#f8f8da"/>
+    <path d="M25 42V25H47" fill="none" stroke="#55938a"/>
+    <path d="M89 70H98" stroke="#42603a" stroke-width="3"/>
+    <path d="M47 80H79V88H47Z M36 88H90V93H36Z" fill="#a5a89e"/>
+    <path d="M15 96H106V99H113V103H120V109H6V104H10V99H15Z" fill="#c8c9bc"/>
+    <path d="M13 104H110 M21 100H99" stroke="#74786e"/>
+    <path d="M32 100v4m12-4v4m12-4v4m12-4v4m12-4v4m12-4v4" stroke="#f8f8da"/>
+  </g>
+
+  <g id="application-server" transform="translate(351 104)" shape-rendering="crispEdges" stroke="#222930" stroke-width="2">
+    <path d="M19 11L31 5H91L104 12V104L91 111H19Z" fill="#b9bcb7"/>
+    <path d="M85 13L96 9L104 12V104L91 111H85Z" fill="#838b88"/>
+    <path d="M19 12H85V111H19Z" fill="#c3c6bd"/>
+    <path d="M22 107V15H81" fill="none" stroke="#ffffea"/>
+    <path d="M24 108H82V17" fill="none" stroke="#727970"/>
+    <rect x="28" y="23" width="46" height="14" fill="#939990"/>
+    <path d="M31 28H70 M62 33h6" stroke="#303735"/>
+    <rect x="28" y="43" width="46" height="11" fill="#8c948d"/>
+    <path d="M32 48H62" stroke="#303735"/>
+    <rect x="30" y="67" width="10" height="10" fill="#697574"/>
+    <path d="M32 75V69H38" fill="none" stroke="#ffffea"/>
+    <path d="M50 72h6" stroke="#466649" stroke-width="3"/>
+    <path d="M45 84H74 M45 89H74 M45 94H74" stroke="#616a65"/>
+    <path d="M24 112h10m39 0h10" stroke-width="4"/>
+  </g>
+
+  <g id="database" transform="translate(641 125)" shape-rendering="crispEdges" stroke="#222930" stroke-width="2">
+    <path d="M8 20L19 13L37 9H87L104 13L116 20V77L105 84L87 89H37L19 84L8 77Z" fill="#a3a9a7"/>
+    <path d="M87 31L105 27L116 21V77L105 84L87 89Z" fill="#737e80" stroke="none"/>
+    <path d="M8 20L19 13L37 9H87L104 13L116 20V23L105 30L87 35H37L19 30L8 23Z" fill="#d2d5ce"/>
+    <path d="M16 21L23 17L39 13H84" fill="none" stroke="#ffffed"/>
+    <path d="M8 40L20 47L37 52H87L104 47L116 40 M8 59L20 66L37 71H87L104 66L116 59" fill="none" stroke-width="3"/>
+    <path d="M11 44L21 50L38 55H86 M11 63L21 69L38 74H86" fill="none" stroke="#e8e9da"/>
+  </g>
+
+  <g text-anchor="middle">
+    <g class="tier">
+      <text x="133" y="249">Presentation</text>
+      <text x="412" y="249">Application</text>
+      <text x="703" y="249">Data</text>
+    </g>
+    <g font-size="19">
+      <text x="133" y="274">HTML, CSS, JavaScript</text>
+      <text x="412" y="274">.NET reservation API</text>
+      <text x="703" y="274">PostgreSQL</text>
+    </g>
+  </g>
+
+  <path d="M22 290H794" stroke="#606866"/>
+  <text x="23" y="316" class="type" font-size="17">OFFLINE:</text>
+  <text x="114" y="316" font-size="18">Local JavaScript and browser storage. No backend or network needed.</text>
+</svg>
