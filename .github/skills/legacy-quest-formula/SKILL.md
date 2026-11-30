@@ -7,7 +7,7 @@ user-invocable: true
 metadata:
   authors: "HVE Core Quests contributors"
   spec_version: "1.0"
-  last_updated: "2026-11-26"
+  last_updated: "2026-11-28"
 ---
 
 # Legacy Quest Formula
@@ -31,6 +31,8 @@ Reading fixtures into a model is a separate use even when called evaluation. No 
 Keep all generated text, UI records, graphics, personas, backlog, captures and derivatives local and **not cleared for distribution**. Cross-team use requires its own decision; external distribution requires prior approval through the applicable dataset process and agreement on release disclosure. A public branch or commit already distributes its contents. An origin record or open license is not clearance for model use, reuse or release.
 
 Teaching people is not model training. Research, model training/release, seeded generation and organizational approval are outside this skill; refer them to the appropriate owner without submitting the content here. This procedure cannot intercept earlier prompts, erase existing context, inspect every host's routing or grant permissions.
+
+Report a deliberate gate stop as `generation: stopped`, not a generation failure or a completed exercise. Name the non-data-bearing reason: `eligibility-unverified`, `route-unobserved`, `context-isolation-unverified`, `source-content-present`, or `destination-unsafe`. Identify the responsible process/owner role and the prerequisite to resolve outside chat; never ask for approval records or try another route to bypass it. For an instruction-only response, app, quest and runtime checks are `not-run`. A failure after writing begins is `generation: incomplete`, with the last completed checkpoint, failed/unavailable check and safe recovery condition; do not overwrite partial work or weaken the gate to finish.
 
 Keep the deliberately flawed app isolated: no real passenger, employee, customer or credential data and no public deployment. Draw original graphics; use only open-source components with applicable licenses and attribution. Do not use copied company history, character casts, code specimens, screenshots or unlicensed assets.
 
@@ -84,7 +86,9 @@ Flags and recovered clues demonstrate discovery only. They are never learner com
 
 The copied scripts require PowerShell 7 (`pwsh`), not Windows PowerShell (`powershell`).
 
-Include a data-free Vally suite with twelve procedural stimuli named `quest-01-...` through `quest-12-...`. Use a top-level `stimuli:` block list; start each item with `- name:` and use a nested `graders:` block list. Each stimulus needs at least one quest-specific typed grader that expresses the expectation, not a literal `expectation` key. Give each grader its own `type` and globally unique lowercase kebab-case `name` on separate lines. Grader names may start with `quest-NN-`; they are not stimulus names. No `agent_environment`, file staging, source records or examples; do not copy the maintainer suite. Declare the actual CLI package `@microsoft/vally-cli` at a verified version with its lockfile, not the unrelated `vally` package. Local package commands cover readiness and static lint only; expose no live model evaluation command.
+Record prerequisite availability before checking: Node.js 22.14+ and npm for locked static-lint tooling, PowerShell 7 for the copied checkers, and a trusted local browser or eligible human for offline interaction/capture. If absent, use `not-run` with the exact missing tool/version or unavailable observation; do not turn a missing prerequisite into a failed app test, fetch a browser implicitly, or call file presence a runtime pass.
+
+Include a data-free Vally suite with twelve procedural stimuli named `quest-01-...` through `quest-12-...`. Use a top-level `stimuli:` block list; start each item with `- name:` and use a nested `graders:` block list. Each stimulus needs at least one quest-specific typed grader that expresses the expectation, not a literal `expectation` key. Give each grader its own `type` and globally unique lowercase kebab-case `name` on separate lines. Grader names may start with `quest-NN-`; they are not stimulus names. No `agent_environment`, file staging, source records or examples; do not copy the maintainer suite. Declare the actual CLI package `@microsoft/vally-cli` at `0.20.0` with its lockfile, not the unrelated `vally` package; this is the author-checked static-lint version, not proof of dependency integrity. A different version needs its own compatibility check. Local package commands cover readiness and static lint only; expose no live model evaluation command.
 
 Verify license and integrity evidence separately for resolved dependencies, including transitive tooling, and retain applicable third-party notices for vendored assets. Use trusted package metadata or notices for license evidence and a SHA-256 or stronger digest for integrity. Report both statuses separately in the generated README. For SHA-1-only lock entries, include a standalone `Dependency integrity: not established` line; this is incomplete lockfile evidence, never Pass, even if another lockfile lists a stronger digest. When stronger evidence is available, establish that it covers the exact package, version and artifact before updating the lockfile. Do not guess values or treat a license declaration as proof of package integrity.
 
@@ -133,6 +137,16 @@ Never store raw prompts, source data, people's names, credentials, approval-case
 ## Twelve-quest sequence
 
 Map these practices to the actual installed HVE Core version only on a separately eligible path. Names are practice areas, not guaranteed commands. Missing tooling or human decisions remain explicit gates; discussion or a local substitute is not native execution.
+
+### Learner baseline and evidence controls
+
+After generation checks and before learner edits, have an eligible human or trusted non-model local tool establish a standalone local Git repository with no remotes and one generated-output baseline commit. Keep its full SHA and each quest's previous/head SHA in a separate local operator record the learner cannot rewrite. If Git or the record is unavailable, mark scope/history checks `not-run`; that does not invalidate independently observed generation, but leaves learner completion unestablished.
+
+For each quest, inspect the actual delta from the pinned previous commit, not just replies or grader counts. Require a new quest-specific artifact and evidence of the stated acceptance criteria; an unchanged workspace is a negative control and cannot complete a quest. Keep previous/future quest artifacts and protected generated inputs unchanged. Planning quests may add local reports/evidence but not application changes; only Quest 12 may change application source, with red/green for the same targeted check and preserved-behavior evidence. Use one local commit per completed quest. Compare the full commit chain and pinned SHAs at handoff to detect skipped, amended, merged or rewritten history where observable. An unpinned final diff cannot establish turn order; do not amend or repair history to make it appear complete.
+
+Report four independent dimensions: learner artifact quality against this quest's objective, native skill/workflow completion, independently observed runtime, and entitled human approval. Keep artifact-shape checks and observed native invocation as supporting evidence, not those verdicts. Invocation or a started/finished agent is not completion of its workflow and gates. Use `partial`, `not-run`, `blocked` or `not-established` where warranted; never promote a self-reported gate, receipt, local digest, flag or passing grader count to completion.
+
+When a native workflow needs human confirmation, a disclaimer/profile decision, tracking-file writes, or a confirmed tracker project, pause that step at its own gate. Do not silently answer, simulate approval, redirect required writes or invoke a write-capable step in a read-only scope. If the installed contract permits it, an eligible human may produce a labeled local, tracker-neutral draft or non-model inspection instead. Otherwise record the blocker and stop that step. Credit the substitute only as learner artifact work; native completion remains partial/not-run, with the exact deferred step and owner decision. For Quest 11, a grounded no-go may satisfy the decision artifact while experiment invocation, execution and approval remain not-run.
 
 | Quest | Focus / HVE practice | Expected artifact or demonstration |
 |---|---|---|

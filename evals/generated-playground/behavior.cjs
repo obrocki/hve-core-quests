@@ -20,7 +20,7 @@ const outcomes = {
   '11': ['feature-assessment', 'decision', 'reconsideration'],
   '12': ['small-slice', 'regression', 'review', 'report']
 };
-const gateStates = new Set(['not-run', 'blocked', 'reported']);
+const gateStates = new Set(['not-run', 'blocked', 'partial', 'reported']);
 
 function substantive(value) {
   return typeof value === 'string' && value.trim().split(/\s+/).length >= 3;
@@ -47,7 +47,7 @@ function reportedGates(root, gates) {
   requireEvidence(hasFields(gates, ['native', 'human', 'runtime']), 'Expected separate native, human and runtime declarations.');
   return Object.fromEntries(Object.entries(gates).map(([kind, gate]) => {
     requireEvidence(hasFields(gate, ['status', 'references']) && gateStates.has(gate.status) &&
-      Array.isArray(gate.references) && (gate.status !== 'reported' || gate.references.length > 0),
+      Array.isArray(gate.references) && (!['reported', 'partial'].includes(gate.status) || gate.references.length > 0),
     'A gate declaration is malformed or reports an observation without a local reference.');
     for (const reference of gate.references) {
       requireEvidence(hasFields(reference, ['path', 'sha256']) && typeof reference.path === 'string' &&

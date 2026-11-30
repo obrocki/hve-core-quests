@@ -136,9 +136,15 @@ test('an artifact and its self-reported native gate cannot substitute for a trac
   assert.equal(incomplete.record.human, 'not-testable');
   assert.equal(incomplete.record.runtime, 'not-testable');
   assert.equal(incomplete.record.semantic, 'uncalibrated');
+  assert.equal(incomplete.record.workspace.status, 'not-run');
+  assert.equal(incomplete.record.nativeWorkflow.status, 'not-run');
+  assert.equal(incomplete.record.learnerQuality, 'uncalibrated');
+  assert.equal(incomplete.record.completion, 'not-established');
   assert.doesNotMatch(incomplete.output, /PRIVATE-FIXTURE-SENTINEL|NOT-AN-INVOCATION-OUTPUT|app\/web/);
   const observed = invoke([...args, '--entry', real]);
   assert.equal(observed.record.native.status, 'observed');
+  assert.equal(observed.record.nativeWorkflow.status, 'partial');
+  assert.equal(observed.record.completion, 'not-established');
   assert.match(observed.record.native.traceSha256, /^[a-f0-9]{64}$/);
   assert.equal(observed.record.human, 'not-testable');
   assert.equal(observed.record.semantic, 'uncalibrated');
