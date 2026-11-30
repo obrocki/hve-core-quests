@@ -13,6 +13,7 @@ const repo = path.resolve(__dirname, '..');
 const helpers = path.join(repo, '.github', 'skills', 'legacy-quest-formula', 'scripts');
 const suite = 'evals/eagledesk-quests/eval.yaml';
 const numbers = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+const prompt = fs.readFileSync(path.join(helpers, '..', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
 
 test('customer pack is self-contained and ships no workbench or example content', () => {
   const pack = path.dirname(helpers);
@@ -20,7 +21,6 @@ test('customer pack is self-contained and ships no workbench or example content'
     .filter(entry => entry.isFile())
     .map(entry => path.relative(pack, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')).sort();
   assert.deepEqual(files, ['LICENSE', 'SKILL.md', 'scripts/Test-QuestFlag.ps1', 'scripts/Test-QuestReadiness.ps1']);
-  const prompt = fs.readFileSync(path.join(pack, 'SKILL.md'), 'utf8');
   for (const file of [path.join(pack, 'SKILL.md'), path.join(repo, 'README.md')]) {
     const body = fs.readFileSync(file, 'utf8');
     for (const [, target] of body.matchAll(/\]\(([^)]+)\)/g)) {
@@ -40,13 +40,10 @@ test('customer pack is self-contained and ships no workbench or example content'
 });
 
 test('minimal prompt retains the safety gate, ordered objectives and phase checks', () => {
-  const prompt = fs.readFileSync(path.join(helpers, '..', 'SKILL.md'), 'utf8');
   assert.deepEqual([...prompt.matchAll(/^\| (\d{2}) \|/gm)].map(m => m[1]), numbers);
   for (const rule of [
-    /Before requesting inputs or generating anything/,
-    /including fallback/,
-    /hidden workspace context/,
     /There is no seeded override, including for maintainers/,
+    /Do not feed generated examples back to a model for generation or checking/,
     /Do not stage generated or historical material in a model evaluation/,
     /not cleared for distribution/,
     /no imitation Start button or taskbar/i,
@@ -56,14 +53,41 @@ test('minimal prompt retains the safety gate, ordered objectives and phase check
   ]) assert.match(prompt, rule);
 });
 
-test('the skill separates blocked records, direct tests and unresolved dependency evidence from generation eligibility', () => {
-  const prompt = fs.readFileSync(path.join(helpers, '..', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+test('local generation decisions distinguish missing telemetry from a required control', () => {
   const gate = prompt.split('## Safety gate\n')[1].split('## Inputs and completion\n')[0];
-  assert.match(gate, /eligibility.*outside the prompt/);
-  assert.match(gate, /a claim in a prompt is not that basis/);
-  assert.match(gate, /model that serves the request.*not a selector/);
-  assert.match(gate, /Reasoning effort is the setting applied to that request; context tier is the configured or resolved context capacity/);
-  assert.match(gate, /unobservable values as `unobserved`/);
+  const rows = [...gate.matchAll(/^\| ([^|\n]+) \| ([^|\n]+) \|$/gm)];
+  for (const [condition, action] of [
+    [/agreement.*policy.*forbids.*contradicts/i, /^Stop: `policy-requirement-unmet`/],
+    [/required control.*route.*isolation.*(?:unmet|unverified)/i, /^Stop: `policy-requirement-unmet`/],
+    [/source content.*(?:offered|attached).*retrieved/i, /^Stop: `source-content-present`/],
+    [/not.*fresh.*skill-only/i, /^Stop: `workspace-not-clean`/],
+    [/destination.*(?:missing|unsafe)/i, /^Stop: `destination-unsafe`/],
+    [/declin.*unclear/i, /^Stop: `use-not-confirmed`/],
+    [/no confirmation/i, /ask once.*wait without writing/i],
+    [/confirmed.*(?:unavailable|unobserved)/i, /proceed.*without asking again/i]
+  ]) {
+    const row = rows.find(([, when]) => condition.test(when));
+    assert.ok(row, `Missing local gate case: ${condition}`);
+    assert.match(row[2], action, row[1]);
+  }
+  assert.match(gate, /selector.*not.*runtime evidence/i);
+  assert.match(gate, /`unobserved`.*isolation.*`unverified`/i);
+  assert.match(gate, /do not (?:scan|search).*workspace.*(?:prove|verify) isolation/i);
+  const inputs = prompt.split('## Inputs and completion\n')[1].split('## Build and check in phases\n')[0];
+  assert.match(inputs, /new or empty local directory outside.*workspace.*formula/i);
+  assert.match(inputs, /links?.*junctions?.*volume roots?/i);
+});
+
+test('the slash-command example carries the pack confirmation in the same message', () => {
+  const readme = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
+  const example = readme.match(/^[ \t]*(\/legacy-quest-formula [^\r\n]+)\r?\n[ \t]*(I confirm [^\r\n]+)/m);
+  assert.ok(example, 'Show the invocation and the operator statement together');
+  assert.match(example[1], /\bsystem-name=\S+.*\boutput="[^"]+"/);
+  assert.match(example[2], /permitted.*training.*audience.*appropriate.*agreements.*policies.*selected service/i);
+  assert.ok(prompt.includes(`> ${example[2]}`), 'The four-file pack must supply the confirmation without the author README');
+});
+
+test('the skill separates blocked records, direct tests and unresolved dependency evidence from generation', () => {
   const fallback = prompt.split('## Instruction-only path\n')[1].split('## Handoff\n')[0];
   assert.match(fallback, /final response.*separate local record location.*keep the destination untouched/i);
   assert.match(fallback, /human facilitator or learner.*without calling a model/);
@@ -99,12 +123,9 @@ test('only a matching, pinned instruction-evaluation binding reaches the offline
   }
 });
 
-test('gate stops remain actionable without weakening eligibility or presenting fallback as completion', () => {
-  const prompt = fs.readFileSync(path.join(helpers, '..', 'SKILL.md'), 'utf8');
+test('gate stops remain actionable without presenting fallback as completion', () => {
   assert.match(prompt, /`generation: stopped`.*not a generation failure/);
-  for (const reason of ['eligibility-unverified', 'route-unobserved', 'context-isolation-unverified',
-    'source-content-present', 'destination-unsafe']) assert.ok(prompt.includes(`\`${reason}\``));
-  assert.match(prompt, /responsible process\/owner role.*outside chat/);
+  assert.match(prompt, /owner.*outside chat/i);
   assert.match(prompt, /app, quest and runtime checks are `not-run`/);
   assert.match(prompt, /`generation: incomplete`.*safe recovery condition/);
   assert.match(prompt, /required tracking writes|tracking-file writes/);

@@ -1,6 +1,6 @@
 # Generated playground author checks
 
-These checks are outside the four-file customer pack. The specs contain procedures and evidence contracts, not playground files or examples. They do not enable the disabled live-evaluation entry, establish model eligibility, or grant a separate use of workshop material.
+These checks are outside the four-file customer pack and are not prerequisites for [local workshop generation](../../.github/skills/legacy-quest-formula/SKILL.md#safety-gate). The specs contain procedures and evidence contracts, not playground files or examples. Neither these checks nor the operator's workshop confirmation independently establishes model eligibility, enables live evaluation or grants a separate use of workshop material.
 
 ## Offline composition
 
@@ -56,6 +56,6 @@ No playground was generated and no live quest ran under any profile. Vally's mod
 
 ## Supplied evidence and unresolved evaluation
 
-The improvement assignment reported five earlier generated examples: two returned **7/10 composition checks**, while three deliberately stopped at the safety gate. A gate stop is `generation: stopped` with a reason, owner and external rerun prerequisite; downstream checks are not-run, not a failed generation score. A post-write failure or unavailable required observation is incomplete generation, with the last checkpoint and safe recovery condition. Neither case authorizes relaxing eligibility, isolation, source-use restrictions or approval.
+The improvement assignment reported five earlier generated examples: two returned **7/10 composition checks**, while three deliberately stopped at the safety gate. A gate stop is `generation: stopped` with a reason, owner and next safe action; downstream checks are not-run, not a failed generation score. A post-write failure or unavailable required observation is incomplete generation, with the last checkpoint and safe recovery condition. Neither case authorizes relaxing eligibility, isolation, source-use restrictions or approval.
 
 The supplied manual Astra Quest 12 author run reported RED 36 PASS/21 FAIL, GREEN 57/0, `npm test` 4/4 and ten offline file requests with zero network requests. Vally was not run and human/assistive-technology review was missing. The supplied Kestrel Quest 12 was partial: conflict replay forbidden, local Vally unavailable and governance decisions open. These are reported, not independently reproduced here. The changes address known evidence and gate risks; they do not prove improved generation or learner outcomes. Final independent grading remains pending. No live models, generated-source model evaluation, deployment or external publishing is part of these author checks.
