@@ -23,12 +23,20 @@ No model, sign-in, installation, or sample data is needed. Read the [quest seque
 | 11 | 🧪 Responsible AI and experiments | Define a measure and a stopping condition before an experiment. |
 | 12 | 🛠️ Implementation, review and reporting | Draft acceptance criteria and distinguish planned work from observed results. |
 
-## Local playground: only after eligibility is established
+## Generate a local playground
 
-Before opening a model session, consult your organization's accountable owner and approved tooling for this *particular* local workshop, source class, effective model and service, including fallback. If these cannot be verified, use the instruction-only path above. A sign-in, preferred model, public repository, license, or claim that material is fictional does not establish eligibility. Teaching participants is not training a model.
+Local means the exercise files stay on your machine, not that the model runs there. Use the service only if your agreements and policies permit teaching this audience. If they require a particular route, fallback, isolation or independent verification, satisfy that requirement first; if you cannot, use the instruction-only workshop. Otherwise, settings Copilot Chat does not expose are recorded as unobserved, not treated as a reason to stop.
 
-1. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) if you will use its tools. Use an eligible, clean skill-aware workspace with only the [formula directory](.github/skills/legacy-quest-formula/) installed under `.github/skills/`. Do not attach files or open a workspace containing example material in the model context.
-2. Invoke [legacy-quest-formula](.github/skills/legacy-quest-formula/SKILL.md) with a short, newly invented `SystemName` and an explicitly chosen new or empty local output directory outside the formula repository. `AirlineName` and a three-uppercase-letter `AirlineCode` are optional invented labels. These are labels, not descriptions or fields for pasting a sample. No seeded mode exists, including for maintainers.
+1. Copy only the [four-file formula directory](.github/skills/legacy-quest-formula/) under `.github/skills/` in a fresh workspace. Start a new chat there with no attachments, prior examples or retrieved sources. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) separately if you will use its tools for the quests.
+2. Replace the placeholders below with a label you invent for this run and a **new or empty local directory outside the workspace and formula checkout**. Send both lines as one Copilot Chat message if the confirmation is true. `airline-name` and a three-uppercase-letter `airline-code` are optional invented labels. Do not supply examples; there is no seeded mode, even for maintainers.
+
+   ```text
+   /legacy-quest-formula system-name=<invented-label> output="C:\Workshops\<new-folder>"
+   I confirm this is permitted workshop training, the intended audience is appropriate, and applicable agreements and policies permit this use with the selected service.
+   ```
+
+   An equivalent explicit confirmation for this run works too. If you omit it, the skill asks once before writing; if you decline or cannot confirm, it does not generate. No credentials or legal documents are needed in chat. Confirmation covers only this use, not live evaluation, use by another HVE tool or release.
+
 3. In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
 4. Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
 

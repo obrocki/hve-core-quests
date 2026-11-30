@@ -7,7 +7,7 @@ user-invocable: true
 metadata:
   authors: "HVE Core Quests contributors"
   spec_version: "1.0"
-  last_updated: "2026-11-28"
+  last_updated: "2026-11-30"
 ---
 
 # Legacy Quest Formula
@@ -18,29 +18,45 @@ Create an original local airline-modernization exercise: a working offline front
 
 ## Safety gate
 
-**Before requesting inputs or generating anything**, establish eligibility through the organization's process outside the prompt. It must cover the local teaching purpose, unseeded source, audience, effective model and actual service, including fallback. Account identity, sign-in, a preferred model, public availability, a license or a claim in a prompt is not that basis. Do not request approval records, credentials or samples in chat. If eligibility, the actual route or isolation of the model context cannot be verified, stop generation and use the [instruction-only path](#instruction-only-path).
+All generation writes to a separate local directory. **Local** describes where the files are written, not where the model runs. Start a fresh chat in a workspace containing only the four-file skill pack. Use the visible session and attachment state; do not scan the workspace or search chat history to prove isolation.
 
-The effective model is the model that serves the request, not a selector, default or Auto label. Reasoning effort is the setting applied to that request; context tier is the configured or resolved context capacity, not the token count used. Report requested settings separately from any per-request model or effort and resolved context tier the host exposes. Report unobservable values as `unobserved`; do not infer them from selections or treat selection metadata as proof of eligibility, route or isolation.
+Obtain the operator's explicit confirmation for **this run**, in the invocation or in reply:
 
-Unseeded means no existing content is supplied, retrieved, paraphrased, summarized or used as an example to shape new material. It does not mean choosing a pseudo-random seed, initializing a database or placing a clue. Those mechanisms do not change content origin.
+> I confirm this is permitted workshop training, the intended audience is appropriate, and applicable agreements and policies permit this use with the selected service.
 
-Accept no source content: do not solicit, search for or read uploads, links, prior outputs, workspace files, hidden workspace context, transcripts, pictures, fixtures, existing repositories or text supplied as inspiration. If offered or already in context, stop without inspecting, quoting, sanitizing, summarizing, recasting or propagating it. There is no seeded override, including for maintainers. The instructions and bundled checkers are procedures, not sample content. Do not retrieve or feed generated examples back to a model for generation or checking.
+Equivalent wording covering all three points is sufficient. Seeing the statement in this pack is not confirmation from the operator; neither is a prior run, sign-in or a license. This is the operator's statement of permitted use, not proof of legal, platform or release approval. Do not request credentials, identity proof, legal documents or approval records in chat.
 
-Reading fixtures into a model is a separate use even when called evaluation. No fixture staging or live model evaluation is supported here. Do not stage generated or historical material in a model evaluation. Generation eligibility does not authorize submitting workshop material to another HVE tool, agent or service; verify the separate use before proceeding. No model evaluation is required to generate a locally checked output.
+Before the first output write, apply these decisions. Confirmation does not override a stop.
+
+| Condition for this run | Decision |
+|---|---|
+| An agreement or managed policy forbids the use, a known condition contradicts the stated permission, or a required control (such as independent verification, a specific route/fallback or verified context isolation) is unmet or unverified. | Stop: `policy-requirement-unmet`. Resolve with the accountable owner outside chat; do not switch routes to bypass the requirement. |
+| Source content is offered, attached, retrieved or already present in context. | Stop: `source-content-present`. Do not inspect or transform it. |
+| This is not a fresh chat in a skill-only workspace. | Stop: `workspace-not-clean`. Restart with only the four-file pack. |
+| The destination is missing or unsafe under [Inputs and completion](#inputs-and-completion). | Stop: `destination-unsafe`. Choose a separate new or empty local directory. |
+| The operator declines, cannot confirm or gives an unclear answer. | Stop: `use-not-confirmed`. Use the instruction-only path. |
+| No confirmation was supplied for this run. | Ask once for the statement above and wait without writing. Without an affirmative answer, do not generate. |
+| The operator has confirmed and the other pre-write checks pass, even if host metadata is unavailable. | Proceed with local generation without asking again. |
+
+Report requested settings separately from the serving model, service/route, fallback, reasoning effort and resolved context tier actually observable for the request. A selector (including Auto) is not runtime evidence; a token count does not establish a context tier. Mark missing observations `unobserved` and hidden context isolation `unverified`, even when the host exposes none of these details. Only a requirement for that evidence makes its absence a stop.
+
+Unseeded means no existing content is supplied, retrieved, paraphrased, summarized or used as an example to shape new material. Do not solicit or read uploads, links, prior workspaces or outputs, transcripts, screenshots, real records, fixtures or inline inspiration. There is no seeded override, including for maintainers. The instructions and bundled checkers are procedures, not sample content. A pseudo-random seed, initial database state or a clue does not change content origin.
+
+Do not feed generated examples back to a model for generation or checking. Reading fixtures into a model is a separate use even when called evaluation. Do not stage generated or historical material in a model evaluation. No fixture staging or live model evaluation is supported here. Generation eligibility does not authorize submitting workshop material to another HVE tool, agent or service; verify the separate use before proceeding.
 
 Keep all generated text, UI records, graphics, personas, backlog, captures and derivatives local and **not cleared for distribution**. Cross-team use requires its own decision; external distribution requires prior approval through the applicable dataset process and agreement on release disclosure. A public branch or commit already distributes its contents. An origin record or open license is not clearance for model use, reuse or release.
 
 Teaching people is not model training. Research, model training/release, seeded generation and organizational approval are outside this skill; refer them to the appropriate owner without submitting the content here. This procedure cannot intercept earlier prompts, erase existing context, inspect every host's routing or grant permissions.
 
-Report a deliberate gate stop as `generation: stopped`, not a generation failure or a completed exercise. Name the non-data-bearing reason: `eligibility-unverified`, `route-unobserved`, `context-isolation-unverified`, `source-content-present`, or `destination-unsafe`. Identify the responsible process/owner role and the prerequisite to resolve outside chat; never ask for approval records or try another route to bypass it. For an instruction-only response, app, quest and runtime checks are `not-run`. A failure after writing begins is `generation: incomplete`, with the last completed checkpoint, failed/unavailable check and safe recovery condition; do not overwrite partial work or weaken the gate to finish.
+Report a deliberate pre-write stop as `generation: stopped`, not a generation failure or a completed exercise. Give the non-data-bearing reason, who can resolve it and the next safe action. On the [instruction-only path](#instruction-only-path), app, quest and runtime checks are `not-run`. A blocker after writing begins is `generation: incomplete`, with the last completed checkpoint, failed/unavailable check and safe recovery condition; do not overwrite partial work or weaken the gate to finish.
 
 Keep the deliberately flawed app isolated: no real passenger, employee, customer or credential data and no public deployment. Draw original graphics; use only open-source components with applicable licenses and attribution. Do not use copied company history, character casts, code specimens, screenshots or unlicensed assets.
 
 ## Inputs and completion
 
-After the gate, accept only `SystemName` (required), `AirlineName` (optional), `AirlineCode` (optional), and `output` (required). Names must be newly invented labels of at most 32 characters, starting with a letter and containing only ASCII letters, digits, single spaces or hyphens. A supplied code is exactly three uppercase ASCII letters. Reject real identifiers, sentences, URLs and content disguised as a label; use no historical defaults. Invent optional display labels independently if needed.
+Invoke `/legacy-quest-formula system-name=<invented-label> output="<absolute external path>"`. The only generation inputs are `SystemName` (required), `AirlineName` (optional), `AirlineCode` (optional), and `output` (required); the operator confirmation is not a label or a mode switch. Names must be newly invented labels of at most 32 characters, starting with a letter and containing only ASCII letters, digits, single spaces or hyphens. A supplied code is exactly three uppercase ASCII letters. Reject real identifiers, sentences, URLs and content disguised as a label; use no historical defaults. Invent optional display labels independently if needed.
 
-Resolve the explicit destination as a new or empty local directory outside the formula repository, not a link, junction, ambiguous path, volume root or existing work. It is a destination, never a source. Stop before writing when the name/destination is missing or unsafe. Do not overwrite or deploy.
+Resolve the explicit destination as a new or empty local directory outside both the skill workspace and any formula checkout. Check path components and emptiness (including hidden entries) without reading file contents. Reject links or junctions (including ancestors), remote or ambiguous paths, volume roots, existing work and destinations known to sync or publish the files elsewhere. Stop before writing when the name/destination is missing or unsafe. Do not overwrite or deploy.
 
 Completion of the offline app and quests requires the output contract, all twelve quest briefs, correct copied assets, discovery checks, static suite lint and independently observed offline interactions. Structural presence is not runtime behavior. Report dependency evidence separately; incomplete integrity evidence alone does not invalidate the offline app or the quests. Record unavailable tools or observations as incomplete with the precise blocker, not Pass. Optional services and native HVE execution are separate, not frontend prerequisites.
 
@@ -50,7 +66,7 @@ Use the following checkpoints in order; do not postpone all checking to the hand
 
 ### Checkpoint 1: Inputs and isolation
 
-Apply the safety gate, validate the four inputs and resolve the destination before any writes. Use only these four packaged files, not the author's repository, evaluation spec, npm manifest or previous generated output.
+Apply the safety gate, validate the labels and resolve the destination before writing. Use only these four packaged files, not the author's repository, evaluation spec, npm manifest or previous generated output. Once cleared to write locally, record `use: operator-confirmed` and requested versus observed settings in the generated README, not the raw confirmation or a claim of verified approval.
 
 ### Checkpoint 2: Executable source and truthful evidence
 
@@ -130,7 +146,7 @@ Use a single JSON object with exactly these case-sensitive fields and types. It 
 
 Each `scope` identifies an existing output-relative file/directory, using `/` between components of ASCII letters, digits, dots, hyphens or underscores. Use meaningful non-identifying paths, not the output root, inventory itself, absolute paths, URLs, globs, links/junctions or `.`/`..` components. Cover all data-bearing text, UI records, graphics, captures and derivatives. Group artifacts only when origins agree; record distinct contributions separately for mixed-origin derivatives.
 
-`method` is `"model"`, `"manual"` (human-authored) or `"deterministic"` (repeatable non-model process). For `"model"`, `modelChannelCategory` must be a non-secret category: `"organization-managed"`, `"third-party-managed"` or `"on-device"`. For other methods it must be JSON `null`, not omitted or a string. Record a capture's actual method and also the origin of what it depicts; deterministic capture does not make model-written content deterministic.
+`method` is `"model"`, `"manual"` (human-authored) or `"deterministic"` (repeatable non-model process). For `"model"`, `modelChannelCategory` must be a non-secret category: `"organization-managed"`, `"third-party-managed"` or `"on-device"`. This describes the known service channel, not a verified inference route; local output does not imply `"on-device"`. For other methods it must be JSON `null`, not omitted or a string. Record a capture's actual method and also the origin of what it depicts; deterministic capture does not make model-written content deterministic.
 
 Never store raw prompts, source data, people's names, credentials, approval-case identifiers, endpoint addresses or internal URLs. Do not infer unknown origins or invent a channel to pass. Missing/malformed metadata means governance readiness not met: origin unknown. Even complete metadata neither verifies the account nor authorizes use, reuse or release.
 
