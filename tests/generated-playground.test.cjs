@@ -456,6 +456,29 @@ test('walkthrough artifacts are bound to their receipts, predecessor and cited l
   assert.match(checkBehavior(root, '01').evidence, /observation without/);
 });
 
+test('partial native work and a no-go artifact do not establish workflow or experiment completion', t => {
+  const { root, write } = temp(t);
+  frontend(write);
+  const receipts = Object.fromEntries(questIds.slice(0, 11).map(id => [id, walkthrough(write, id)]));
+  const receipt = receipts['11'];
+  const evidence = 'A local non-model partial-work record.';
+  write('.hve-walkthrough/partial.log', evidence);
+  receipt.gates.native = {
+    status: 'partial', references: [{ path: '.hve-walkthrough/partial.log', sha256: digest(evidence) }]
+  };
+  receipt.outcomes.decision.finding = 'No-go: no justified experiment; approval remains blocked.';
+  write('.hve-walkthrough/11.json', receipt);
+  const result = checkBehavior(root, '11');
+  assert.equal(result.status, 'pass');
+  assert.equal(result.reported.native, 'partial');
+  assert.equal(result.native, 'not-testable');
+  assert.equal(result.runtime, 'not-testable');
+  assert.equal(result.human, 'not-testable');
+  receipt.gates.native.references = [];
+  write('.hve-walkthrough/11.json', receipt);
+  assert.equal(checkBehavior(root, '11').status, 'fail');
+});
+
 function withAuthorPath(grader, env = {}) {
   return { ...grader, config: { ...grader.config, env: { HVE_QUEST_AUTHOR_CHECKER: checker, ...env } } };
 }

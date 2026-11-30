@@ -6,6 +6,8 @@ These checks are outside the four-file customer pack. The specs contain procedur
 
 Use Node.js 22.14+, the repository's locked dev tools, and PowerShell 7. Only inspect a separately created local output that is already eligible for local review. No generated npm scripts are executed.
 
+The author baseline pins `@microsoft/vally` and `@microsoft/vally-cli` to **0.20.0** and `playwright-core` to **1.65.1** in the lockfile. `npm ci` restores those declared tools; do not substitute the unrelated `vally` package or silently download a browser. Missing Vally means static lint/program-adapter checks are `not-run` with that prerequisite named, not a generated-app failure. Missing `pwsh` leaves packaged readiness/discovery `not-testable` with `PowerShell 7 is unavailable`; missing explicit Chromium leaves startup `not-run`. Keep those precise author-check statuses rather than converting transport errors to failed learner quests. Record actual tool versions and explicit browser availability at each author run.
+
 ```powershell
 npm ci
 npm run eval:lint
@@ -28,6 +30,8 @@ Each quest has turn-scoped diff checks for newly written Markdown and JSON and f
 
 To inspect already collected local receipts without a Vally executor, use the same absolute path (or `HVE_QUEST_PLAYGROUND`) with `npm run eval:evidence -- 'C:\path\to\eligible-local-output'`. This reads `.hve-walkthrough/01.md` and `01.json` through `12.md` and `12.json`, never runs commands from receipts, and cannot verify turn chronology.
 
+For separately collected quest commit evidence, `live:grade` additionally runs the [read-only workspace audit](workspace.cjs) when the operator supplies full baseline/previous/head pins. An unchanged-workspace control must fail even if existing receipts pass their quest-specific shape checks. The audit is independent of those receipts and native invocation evidence; it does not run or certify the quest. Pins must be held outside learner control before the work. Root-baseline checks only establish minimum generated entry files and absence of prewritten quest receipts; composition/runtime checks remain separate. Unknown pins, uncommitted work, protected-path changes, missing per-quest artifacts, skipped/merged history and rewritten pinned heads are not handoff passes.
+
 The Vally program graders resolve the trusted author checker from the absolute `HVE_QUEST_AUTHOR_CHECKER` path to `program.cjs` in the separate author checkout. Composition reads `HVE_QUEST_PLAYGROUND`; behavior reads the Vally-provided workspace. Nothing is mounted by these specs. Turn-scoped assertions require captured per-turn diffs from a disposable workspace; a final diff or a plausible response is not equivalent.
 
 `npm test` (or `npm run test:generated` for just this suite) uses temporary, data-free positive and negative evidence. The installed Vally `MockExecutor` runs without a model but does not provide turn-completion callbacks. The behavioral test supplies stable callbacks for local test writes, so Vally captures and grades the actual resulting Git diffs; the stock mock CLI is not a substitute for this test. A passing mock proves only the grader and fixture contract. A planner probe confirms that a non-mock selection is skipped before backend or executor work. Set `HVE_QUEST_TEST_CHROMIUM` to a local browser executable to also test offline startup on a disposable static page.
@@ -49,3 +53,9 @@ This is assignment metadata, not executable provider configuration, an effective
 | Copilot Fusion | Auto (`hydrafusion-max` requested); effective model, tier and context not exposed | Auto Balance, medium requested; exact tier ID and route unverified |
 
 No playground was generated and no live quest ran under any profile. Vally's model, reasoning-effort and executor selectors do not establish actual provider, fallback, entitlement or context size. Do not substitute a different route or interpret mock results as live scores.
+
+## Supplied evidence and unresolved evaluation
+
+The improvement assignment reported five earlier generated examples: two returned **7/10 composition checks**, while three deliberately stopped at the safety gate. A gate stop is `generation: stopped` with a reason, owner and external rerun prerequisite; downstream checks are not-run, not a failed generation score. A post-write failure or unavailable required observation is incomplete generation, with the last checkpoint and safe recovery condition. Neither case authorizes relaxing eligibility, isolation, source-use restrictions or approval.
+
+The supplied manual Astra Quest 12 author run reported RED 36 PASS/21 FAIL, GREEN 57/0, `npm test` 4/4 and ten offline file requests with zero network requests. Vally was not run and human/assistive-technology review was missing. The supplied Kestrel Quest 12 was partial: conflict replay forbidden, local Vally unavailable and governance decisions open. These are reported, not independently reproduced here. The changes address known evidence and gate risks; they do not prove improved generation or learner outcomes. Final independent grading remains pending. No live models, generated-source model evaluation, deployment or external publishing is part of these author checks.

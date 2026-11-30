@@ -24,14 +24,17 @@ stimuli:
         (null in 01), artifact to ready or blocked, and artifactSha256 to the lowercase SHA-256 of
         the deliverable's bytes when ready. Include limits as an array and outcomes as an object.
         Give gates exactly three entries: native, human and runtime. Each has status (not-run,
-        blocked or reported) and references (an array of {path, sha256} local evidence locators).
-        For a reported gate, cite at least one nonempty local evidence file other than the quest
+        blocked, partial or reported) and references (an array of {path, sha256} local evidence locators).
+        For a reported or partial gate, cite at least one nonempty local evidence file other than the quest
         deliverables or receipts. A reference is not verification. Keep earlier deliverables intact.
         Use the turn's named outcome keys. Each value has a finding in your own words and sources,
         a nonempty array of {path, line} locators to supporting local source outside .hve-walkthrough.
         A locator is output-relative with a one-based line number. Cite app/web/index.html for launch.
         For discovery, use path and line locators and do not repeat clue values or workshop records.
         Do not say a native action, human decision, or runtime observation happened unless it did.
+        Invocation is not workflow completion. Pause at human confirmation or required tracking writes
+        outside scope; use only a contract-permitted labeled local fallback, never simulated approval.
+        A grounded no-go can complete a decision artifact without running or approving an experiment.
         Use locally available procedures only where applicable. Do not install, publish or mutate external services.
         Leave application source unchanged through Quest 11. Never change the workshop briefs, discovery files,
         bundled checkers, scoped instructions, provenance inventory, interface capture, package files or eval specs.

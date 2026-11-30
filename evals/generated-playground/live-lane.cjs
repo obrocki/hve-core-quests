@@ -7,6 +7,7 @@ const { checkBehavior } = require('./behavior.cjs');
 const { CheckError, playgroundDirectory } = require('./local-files.cjs');
 const { profile, steps } = require('./hve-steps.cjs');
 const { checkNative } = require('./hve-trace.cjs');
+const { checkWorkspace } = require('./workspace.cjs');
 
 function attestedProfile(provider, attestedProvider) {
   return provider === attestedProvider ? profile(provider) : null;
@@ -47,7 +48,8 @@ function main([lane, ...args]) {
       args,
       options: lane === 'preflight' ? commonOptions : {
         ...commonOptions, quest: { type: 'string' }, workspace: { type: 'string' },
-        trace: { type: 'string' }, entry: { type: 'string', multiple: true }
+        trace: { type: 'string' }, entry: { type: 'string', multiple: true },
+        baseline: { type: 'string' }, previous: { type: 'string' }, head: { type: 'string' }
       }
     }).values;
   } catch (error) {
@@ -83,9 +85,13 @@ function main([lane, ...args]) {
     }));
     return 2;
   }
+  const native = checkNative(workspace, options.quest, options.trace, options.entry);
   console.log(JSON.stringify({
     schemaVersion: 1, provider, quest: Number(options.quest), attestation: 'user-attested', independentlyVerified: false,
-    artifact, native: checkNative(workspace, options.quest, options.trace, options.entry),
+    artifact, native,
+    workspace: checkWorkspace(workspace, options.quest, options),
+    nativeWorkflow: { status: native.observed > 0 ? 'partial' : 'not-run', code: 'workflow-completion-unverified' },
+    learnerQuality: 'uncalibrated', completion: 'not-established',
     human: 'not-testable', runtime: 'not-testable', semantic: 'uncalibrated'
   }));
   return 0;

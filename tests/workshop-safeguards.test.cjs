@@ -99,6 +99,22 @@ test('only a matching, pinned instruction-evaluation binding reaches the offline
   }
 });
 
+test('gate stops remain actionable without weakening eligibility or presenting fallback as completion', () => {
+  const prompt = fs.readFileSync(path.join(helpers, '..', 'SKILL.md'), 'utf8');
+  assert.match(prompt, /`generation: stopped`.*not a generation failure/);
+  for (const reason of ['eligibility-unverified', 'route-unobserved', 'context-isolation-unverified',
+    'source-content-present', 'destination-unsafe']) assert.ok(prompt.includes(`\`${reason}\``));
+  assert.match(prompt, /responsible process\/owner role.*outside chat/);
+  assert.match(prompt, /app, quest and runtime checks are `not-run`/);
+  assert.match(prompt, /`generation: incomplete`.*safe recovery condition/);
+  assert.match(prompt, /required tracking writes|tracking-file writes/);
+  assert.match(prompt, /Do not silently answer, simulate approval/);
+  assert.match(prompt, /unchanged workspace is a negative control/);
+  assert.match(prompt, /full commit chain and pinned SHAs.*amended.*rewritten history/);
+  assert.match(prompt, /`@microsoft\/vally-cli` at `0\.20\.0`/);
+  assert.match(prompt, /exact missing tool\/version or unavailable observation/);
+});
+
 test('supported entry stays closed; the lint suite declares twelve cases with no staging', () => {
   const pkg = require('../package.json');
   assert.equal(pkg.scripts.eval, 'node scripts/eval-preflight.cjs');
