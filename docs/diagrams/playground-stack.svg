@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="466" viewBox="0 0 816 466"
+     role="img" aria-labelledby="stack-title stack-desc" font-family="system-ui, sans-serif" fill="#173341">
+  <title id="stack-title">Playground tech stack: what runs where</title>
+  <desc id="stack-desc">Offline: HTML, CSS and JavaScript call local application logic backed by browser
+    storage. No backend or network is needed. A separately configured local stack may illustrate a proxy,
+    Mono/XSP WebForms, a .NET API and PostgreSQL. Classic ASP, VBScript, VB6/COM and T-SQL are inert
+    source specimens. Node.js, npm, PowerShell and Vally are check tools, not app runtime dependencies.</desc>
+  <style>
+    .heading { font-size: 24px; font-weight: 700; }
+    .tier { font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+    .value { font-size: 20px; font-weight: 600; }
+  </style>
+
+  <rect x=".5" y=".5" width="815" height="465" rx="12" fill="#f8f8f2" stroke="#b3c2bf"/>
+  <text x="28" y="43" font-size="28" font-weight="700">What runs where</text>
+  <text x="788" y="40" text-anchor="end" fill="#3c595b" font-size="16" font-weight="700" letter-spacing="1">PLAYGROUND STACK</text>
+
+  <g>
+    <rect x="24" y="64" width="372" height="256" rx="8" fill="#e8f4ee" stroke="#286653" stroke-width="2"/>
+    <text x="44" y="99" class="heading">Offline browser</text>
+    <text x="44" y="126" font-size="18">No backend or network</text>
+    <path d="M44 140H376" stroke="#99b8ad"/>
+    <g fill="#286653" stroke="#286653">
+      <path d="M51 177V287 M46 199l5 6 5-6 M46 254l5 6 5-6" fill="none" stroke-width="2.5"/>
+      <circle cx="51" cy="177" r="5"/><circle cx="51" cy="232" r="5"/><circle cx="51" cy="287" r="5"/>
+    </g>
+    <g class="tier" fill="#285d50">
+      <text x="70" y="164">PRESENTATION</text>
+      <text x="70" y="219">APPLICATION</text>
+      <text x="70" y="274">DATA</text>
+    </g>
+    <g class="value">
+      <text x="70" y="194">HTML, CSS and JavaScript</text>
+      <text x="70" y="249">Local JavaScript logic</text>
+      <text x="70" y="304">Browser storage</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="420" y="64" width="372" height="256" rx="8" fill="#fff3d9" stroke="#88600e" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="440" y="99" class="heading">Optional local stack</text>
+    <text x="440" y="126" font-size="18">Separate setup; example technologies</text>
+    <path d="M440 140H772" stroke="#ccb88a"/>
+    <g fill="#88600e" stroke="#88600e">
+      <path d="M447 177V287" fill="none" stroke-width="2.5" stroke-dasharray="4 4"/>
+      <circle cx="447" cy="177" r="5"/><circle cx="447" cy="232" r="5"/><circle cx="447" cy="287" r="5"/>
+    </g>
+    <g class="tier" fill="#73500c">
+      <text x="466" y="164">WEB TIER</text>
+      <text x="466" y="219">APPLICATION SERVICE</text>
+      <text x="466" y="274">DATA STORE</text>
+    </g>
+    <g class="value">
+      <text x="466" y="194">Proxy, Mono/XSP WebForms</text>
+      <text x="466" y="249">.NET API</text>
+      <text x="466" y="304">PostgreSQL</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="24" y="338" width="768" height="108" rx="8" fill="#e5ebed"/>
+    <text x="44" y="367" font-size="20" font-weight="700">Outside the app runtime</text>
+    <g font-size="18">
+      <text x="44" y="398" font-weight="600">Inert sources</text>
+      <text x="207" y="398">Classic ASP, VBScript, VB6/COM and T-SQL</text>
+      <text x="44" y="428" font-weight="600">Author checks</text>
+      <text x="207" y="428">Node.js 22.14+, npm, PowerShell 7 and Vally (static lint)</text>
+    </g>
+  </g>
+</svg>

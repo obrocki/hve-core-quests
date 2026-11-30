@@ -6,6 +6,10 @@ This repository contains **workshop instructions**, not a sample dataset or a ru
 
 No model, sign-in, installation, or sample data is needed. Read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formula/SKILL.md#twelve-quest-sequence) in order. Start with **01 Documentation**: draw the boundary between the offline frontend and an optional service, then write a launch note that explains what does *not* need to be running. For later quests, work from the objectives: sketch a research plan, identify assumptions, or draft acceptance criteria. Mark missing observations as unknown rather than inventing evidence.
 
+### Quest map
+
+![Follow the numbered route from 01 Documentation to 12 Implementation, review and reporting. The table below lists every stop in order with an activity.](docs/diagrams/quest-route.svg)
+
 | Quest | Practice | Instruction-only activity |
 |---|---|---|
 | 01 | Documentation | Explain the offline launch in your own words. |
@@ -28,16 +32,13 @@ Before opening a model session, consult your organization's accountable owner an
 1. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) if you will use its tools. Use an eligible, clean skill-aware workspace with only the [formula directory](.github/skills/legacy-quest-formula/) installed under `.github/skills/`. Do not attach files or open a workspace containing example material in the model context.
 2. Invoke [legacy-quest-formula](.github/skills/legacy-quest-formula/SKILL.md) with a short, newly invented `SystemName` and an explicitly chosen new or empty local output directory outside the formula repository. `AirlineName` and a three-uppercase-letter `AirlineCode` are optional invented labels. These are labels, not descriptions or fields for pasting a sample. No seeded mode exists, including for maintainers.
 3. In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
-4. Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
+4. Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
 
-```mermaid
-flowchart LR
-    Browser["Presentation: local HTML, CSS and JS"] --> Logic["Local application logic"]
-    Logic --> Storage["Offline browser storage"]
-    Browser -. optional local API .-> Service["Application service"]
-    Service --> DB["Data store"]
-    Archive["Inert historical sources"] -. for inspection only .-> Service
-```
+### Playground tech stack
+
+![Three tiers compared: the offline browser and the optional connected stack. Historical sources and maintainer tools sit outside both runtime paths.](docs/diagrams/playground-stack.svg)
+
+Offline, HTML and CSS present the interface; JavaScript handles actions and reads and writes browser storage. A connected version can call a local API instead. The proxy, Mono/XSP WebForms, .NET API and PostgreSQL in the diagram are examples for that separate stack, not frontend requirements. The Classic ASP, VBScript, VB6/COM and T-SQL files are for inspection only; the [maintainer tools](#maintainer-checks) run checks, not the app.
 
 The [source and interface contract](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-2-executable-source-and-truthful-evidence) describes the battleship-gray Windows 95 airline business app: dense panes, inset fields and beveled controls, without an imitation Start button or taskbar. See the [output contract](.github/skills/legacy-quest-formula/SKILL.md#output-contract) for paths, actual screenshots and provenance requirements. The [safety gate](.github/skills/legacy-quest-formula/SKILL.md#safety-gate) distinguishes local creation, evaluation, cross-team reuse and external distribution. Obtain a separate decision and agreed disclosure for any sample distribution **before** sharing, including a public commit. A fictional-use label is not release approval.
 

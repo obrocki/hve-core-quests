@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="392" viewBox="0 0 816 392"
+     role="img" aria-labelledby="map-title map-desc" font-family="system-ui, sans-serif">
+  <title id="map-title">Workshop itinerary: twelve quests</title>
+  <desc id="map-desc">Follow the line across the top row, back across the middle, then across the bottom.
+    In order: Documentation; Research; User empathy and design; Requirements; Backlog planning;
+    Architecture and ADR; Root cause; Security; Supply chain; Accessibility and privacy;
+    Responsible AI and experiments; Implementation, review and reporting.</desc>
+  <style>
+    .stop { fill: #b4e4d8; }
+    .terminal { fill: #ffd079; }
+    .ring { fill: none; stroke: #ffd079; stroke-width: 2; }
+    .number { fill: #142e40; font: bold 20px Consolas, monospace; }
+  </style>
+
+  <rect width="816" height="392" rx="12" fill="#142e40"/>
+  <text x="30" y="43" fill="#f6faf8" font-size="28" font-weight="700">Workshop itinerary</text>
+  <text x="786" y="40" text-anchor="end" fill="#b4e4d8" font-size="16" font-weight="700" letter-spacing="1">12 STOPS</text>
+  <path d="M30 62H786" stroke="#577581"/>
+
+  <g fill="none" stroke="#84c9ba" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M108 104H754 Q788 104 788 138V170 Q788 204 754 204H62 Q28 204 28 238V270 Q28 304 62 304H708"/>
+    <path d="M204 98l7 6-7 6 M404 98l7 6-7 6 M604 98l7 6-7 6 M782 150l6 7 6-7
+             M612 198l-7 6 7 6 M412 198l-7 6 7 6 M212 198l-7 6 7 6 M22 250l6 7 6-7
+             M204 298l7 6-7 6 M404 298l7 6-7 6 M604 298l7 6-7 6"/>
+  </g>
+
+  <g text-anchor="middle" fill="#f6faf8" font-size="19" font-weight="600">
+    <g transform="translate(108 104)">
+      <circle r="23" class="ring"/><circle r="18" class="terminal"/>
+      <text y="7" class="number">01</text>
+      <text y="44">Documentation</text>
+    </g>
+    <g transform="translate(308 104)">
+      <circle r="19" class="stop"/><text y="7" class="number">02</text>
+      <text y="44">Research</text>
+    </g>
+    <g transform="translate(508 104)">
+      <circle r="19" class="stop"/><text y="7" class="number">03</text>
+      <text y="44">User empathy<tspan x="0" dy="23">and design</tspan></text>
+    </g>
+    <g transform="translate(708 104)">
+      <circle r="19" class="stop"/><text y="7" class="number">04</text>
+      <text y="44">Requirements</text>
+    </g>
+    <g transform="translate(708 204)">
+      <circle r="19" class="stop"/><text y="7" class="number">05</text>
+      <text y="44">Backlog planning</text>
+    </g>
+    <g transform="translate(508 204)">
+      <circle r="19" class="stop"/><text y="7" class="number">06</text>
+      <text y="44">Architecture<tspan x="0" dy="23">and ADR</tspan></text>
+    </g>
+    <g transform="translate(308 204)">
+      <circle r="19" class="stop"/><text y="7" class="number">07</text>
+      <text y="44">Root cause</text>
+    </g>
+    <g transform="translate(108 204)">
+      <circle r="19" class="stop"/><text y="7" class="number">08</text>
+      <text y="44">Security</text>
+    </g>
+    <g transform="translate(108 304)">
+      <circle r="19" class="stop"/><text y="7" class="number">09</text>
+      <text y="44">Supply chain</text>
+    </g>
+    <g transform="translate(308 304)">
+      <circle r="19" class="stop"/><text y="7" class="number">10</text>
+      <text y="44">Accessibility<tspan x="0" dy="23">and privacy</tspan></text>
+    </g>
+    <g transform="translate(508 304)">
+      <circle r="19" class="stop"/><text y="7" class="number">11</text>
+      <text y="44">Responsible AI<tspan x="0" dy="23">and experiments</tspan></text>
+    </g>
+    <g transform="translate(708 304)">
+      <circle r="23" class="ring"/><circle r="18" class="terminal"/>
+      <text y="7" class="number">12</text>
+      <text y="44">Implementation,<tspan x="0" dy="23">review and reporting</tspan></text>
+    </g>
+  </g>
+</svg>
