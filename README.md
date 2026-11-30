@@ -6,24 +6,22 @@ This repository contains **workshop instructions**, not a sample dataset or a ru
 
 No model, sign-in, installation, or sample data is needed. Read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formula/SKILL.md#twelve-quest-sequence) in order. Start with **01 Documentation**: draw the boundary between the offline frontend and an optional service, then write a launch note that explains what does *not* need to be running. For later quests, work from the objectives: sketch a research plan, identify assumptions, or draft acceptance criteria. Mark missing observations as unknown rather than inventing evidence.
 
-### Quest map
-
-![Follow the numbered route from 01 Documentation to 12 Implementation, review and reporting. The table below lists every stop in order with an activity.](docs/diagrams/quest-route.svg)
+### The twelve quests
 
 | Quest | Practice | Instruction-only activity |
 |---|---|---|
-| 01 | Documentation | Explain the offline launch in your own words. |
-| 02 | Research | List the observations needed to trace a seat hold. |
-| 03 | User empathy and design | Identify assumptions that would need validation with users. |
-| 04 | Requirements | Define an observable outcome and an open question. |
-| 05 | Backlog planning | Order the investigation tasks by their prerequisites. |
-| 06 | Architecture and ADR | Compare two ways to separate the frontend from the service. |
-| 07 | Root cause | Describe a comparison that could distinguish two explanations. |
-| 08 | Security | Mark a trust boundary on the architecture diagram and explain a control. |
-| 09 | Supply chain | List what you would check before accepting a dependency. |
-| 10 | Accessibility and privacy | Plan a keyboard-only walkthrough and a data-minimization check. |
-| 11 | Responsible AI and experiments | Define a measure and a stopping condition before an experiment. |
-| 12 | Implementation, review and reporting | Draft acceptance criteria and distinguish planned work from observed results. |
+| 01 | 📖 Documentation | Explain the offline launch in your own words. |
+| 02 | 🔎 Research | List the observations needed to trace a seat hold. |
+| 03 | 💬 User empathy and design | Identify assumptions that would need validation with users. |
+| 04 | 📋 Requirements | Define an observable outcome and an open question. |
+| 05 | 🗂️ Backlog planning | Order the investigation tasks by their prerequisites. |
+| 06 | 📐 Architecture and ADR | Compare two ways to separate the frontend from the service. |
+| 07 | 🧩 Root cause | Describe a comparison that could distinguish two explanations. |
+| 08 | 🛡️ Security | Mark a trust boundary on the architecture diagram and explain a control. |
+| 09 | 📦 Supply chain | List what you would check before accepting a dependency. |
+| 10 | ⌨️ Accessibility and privacy | Plan a keyboard-only walkthrough and a data-minimization check. |
+| 11 | 🧪 Responsible AI and experiments | Define a measure and a stopping condition before an experiment. |
+| 12 | 🛠️ Implementation, review and reporting | Draft acceptance criteria and distinguish planned work from observed results. |
 
 ## Local playground: only after eligibility is established
 
@@ -34,11 +32,11 @@ Before opening a model session, consult your organization's accountable owner an
 3. In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
 4. Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
 
-### Playground tech stack
+### Three-tier reservation system
 
-![Three tiers compared: the offline browser and the optional connected stack. Historical sources and maintainer tools sit outside both runtime paths.](docs/diagrams/playground-stack.svg)
+![Optional three-tier example: a browser workstation calls a .NET reservation service, which reads and writes reservations in PostgreSQL.](docs/diagrams/playground-stack.svg)
 
-Offline, HTML and CSS present the interface; JavaScript handles actions and reads and writes browser storage. A connected version can call a local API instead. The proxy, Mono/XSP WebForms, .NET API and PostgreSQL in the diagram are examples for that separate stack, not frontend requirements. The Classic ASP, VBScript, VB6/COM and T-SQL files are for inspection only; the [maintainer tools](#maintainer-checks) run checks, not the app.
+**Offline, the browser does all three jobs:** HTML and CSS present the interface, JavaScript handles reservations, and browser storage holds the state. Only the connected example uses separate service and data tiers; it can also include a proxy and Mono/XSP WebForms. Classic ASP, VBScript, VB6/COM and T-SQL are source specimens for inspection, not runtime dependencies. The [maintainer tools](#maintainer-checks) check the workshop; they do not run the app.
 
 The [source and interface contract](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-2-executable-source-and-truthful-evidence) describes the battleship-gray Windows 95 airline business app: dense panes, inset fields and beveled controls, without an imitation Start button or taskbar. See the [output contract](.github/skills/legacy-quest-formula/SKILL.md#output-contract) for paths, actual screenshots and provenance requirements. The [safety gate](.github/skills/legacy-quest-formula/SKILL.md#safety-gate) distinguishes local creation, evaluation, cross-team reuse and external distribution. Obtain a separate decision and agreed disclosure for any sample distribution **before** sharing, including a public commit. A fictional-use label is not release approval.
 
