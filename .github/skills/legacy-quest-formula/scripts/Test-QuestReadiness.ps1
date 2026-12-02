@@ -101,6 +101,7 @@ try {
   }
   $entries = $data.GetProperty('artifacts')
   if ($entries.ValueKind -ne 'Array' -or $entries.GetArrayLength() -lt 1) { throw "$unknown Expected a nonempty artifacts array." }
+  $unobservedCategories = 0
   foreach ($entry in $entries.EnumerateArray()) {
     if (-not (Test-Fields $entry @('scope','method','modelChannelCategory')) -or
         -not (Test-StringField $entry 'method' @('model','manual','deterministic')) -or $entry.GetProperty('scope').ValueKind -ne 'String') {
@@ -111,9 +112,11 @@ try {
       throw "$unknown Artifact scope must identify an existing, output-relative file or directory without links."
     }
     if ($entry.GetProperty('method').GetString() -ceq 'model') {
-      if (-not (Test-StringField $entry 'modelChannelCategory' @('organization-managed','third-party-managed','on-device'))) {
-        throw "$unknown Model artifacts require a non-secret channel category."
+      # The literal unobserved records an unknown category; it never verifies origin or satisfies a policy.
+      if (-not (Test-StringField $entry 'modelChannelCategory' @('organization-managed','third-party-managed','on-device','unobserved'))) {
+        throw "$unknown Model artifacts require a non-secret channel category or the literal unobserved."
       }
+      if ($entry.GetProperty('modelChannelCategory').GetString() -ceq 'unobserved') { $unobservedCategories++ }
     } elseif ($entry.GetProperty('modelChannelCategory').ValueKind -ne 'Null') {
       throw "$unknown Non-model artifacts require a null channel category."
     }
@@ -271,4 +274,5 @@ foreach ($stimulus in $stimuli) {
   }
 }
 
-Write-Output 'Structural readiness passed: local provenance fields, required files and links, twelve briefs, clue markers/hashes and twelve Vally stimuli with named typed graders. Distribution: not-cleared. This does not verify origin, authorize release, test frontend behavior or establish learner competency.'
+$categoryNote = if ($unobservedCategories) { " Model channel category unobserved in $unobservedCategories artifact declaration(s)." } else { '' }
+Write-Output "Structural readiness passed: local provenance fields, required files and links, twelve briefs, clue markers/hashes and twelve Vally stimuli with named typed graders.$categoryNote Distribution: not-cleared. This does not verify origin, authorize release, test frontend behavior or establish learner competency."

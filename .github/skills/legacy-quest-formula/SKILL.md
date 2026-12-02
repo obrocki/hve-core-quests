@@ -7,14 +7,14 @@ user-invocable: true
 metadata:
   authors: "HVE Core Quests contributors"
   spec_version: "1.0"
-  last_updated: "2026-11-30"
+  last_updated: "2026-12-02"
 ---
 
 # Legacy Quest Formula
 
 ## Goal
 
-Create an original local airline-modernization exercise: a working offline frontend, three source layers, twelve connected HVE Core quests and honest evidence of what was built. The customer needs only this prompt, the two bundled checker scripts and their MIT notice. A generated instance is not distributed with the skill; author tests, npm tooling and evaluation results are not customer prerequisites.
+Create an original local airline-modernization exercise: a working offline frontend, three source layers, twelve connected HVE Core quests and honest evidence of what was built. The customer needs only this prompt, the two bundled checker scripts and their MIT notice. A generated instance is not distributed with the skill; the author repository's tests, npm manifest and evaluation results are not customer prerequisites. Opening the generated frontend needs only a local browser. Validating the output at Checkpoint 4 needs PowerShell 7, Node.js 22.14+ with npm for the output's own locked Vally tooling, and a trusted local browser or eligible human; native HVE Core practice in the quests needs its own installation. A missing tool or observation leaves that check `not-run` and the output incomplete, never Pass.
 
 ## Safety gate
 
@@ -38,7 +38,7 @@ Before the first output write, apply these decisions. Confirmation does not over
 | No confirmation was supplied for this run. | Ask once for the statement above and wait without writing. Without an affirmative answer, do not generate. |
 | The operator has confirmed and the other pre-write checks pass, even if host metadata is unavailable. | Proceed with local generation without asking again. |
 
-Report requested settings separately from the serving model, service/route, fallback, reasoning effort and resolved context tier actually observable for the request. A selector (including Auto) is not runtime evidence; a token count does not establish a context tier. Mark missing observations `unobserved` and hidden context isolation `unverified`, even when the host exposes none of these details. Only a requirement for that evidence makes its absence a stop.
+Report requested settings separately from the serving model, service/route, fallback, reasoning effort and resolved context tier actually observable for the request. A selector (including Auto) is not runtime evidence; a token count does not establish a context tier. Mark missing observations `unobserved` and hidden context isolation `unverified`, even when the host exposes none of these details. Only a requirement for that evidence makes its absence a stop. The operator may know the service's category (organization-managed, third-party-managed or on-device) without host telemetry; if neither the operator nor the host can state it, record the category as `unobserved`.
 
 Unseeded means no existing content is supplied, retrieved, paraphrased, summarized or used as an example to shape new material. Do not solicit or read uploads, links, prior workspaces or outputs, transcripts, screenshots, real records, fixtures or inline inspiration. There is no seeded override, including for maintainers. The instructions and bundled checkers are procedures, not sample content. A pseudo-random seed, initial database state or a clue does not change content origin.
 
@@ -102,7 +102,7 @@ Flags and recovered clues demonstrate discovery only. They are never learner com
 
 The copied scripts require PowerShell 7 (`pwsh`), not Windows PowerShell (`powershell`).
 
-Record prerequisite availability before checking: Node.js 22.14+ and npm for locked static-lint tooling, PowerShell 7 for the copied checkers, and a trusted local browser or eligible human for offline interaction/capture. If absent, use `not-run` with the exact missing tool/version or unavailable observation; do not turn a missing prerequisite into a failed app test, fetch a browser implicitly, or call file presence a runtime pass.
+Record prerequisite availability before checking: Node.js 22.14+ and npm for locked static-lint tooling, PowerShell 7 for the copied checkers, and a trusted local browser or eligible human for offline interaction/capture. These validate the output; the frontend itself still opens with only a browser. If absent, use `not-run` with the exact missing tool/version or unavailable observation; do not turn a missing prerequisite into a failed app test, fetch a browser implicitly, or call file presence a runtime pass.
 
 Include a data-free Vally suite with twelve procedural stimuli named `quest-01-...` through `quest-12-...`. Use a top-level `stimuli:` block list; start each item with `- name:` and use a nested `graders:` block list. Each stimulus needs at least one quest-specific typed grader that expresses the expectation, not a literal `expectation` key. Give each grader its own `type` and globally unique lowercase kebab-case `name` on separate lines. Grader names may start with `quest-NN-`; they are not stimulus names. No `agent_environment`, file staging, source records or examples; do not copy the maintainer suite. Declare the actual CLI package `@microsoft/vally-cli` at `0.20.0` with its lockfile, not the unrelated `vally` package; this is the author-checked static-lint version, not proof of dependency integrity. A different version needs its own compatibility check. Local package commands cover readiness and static lint only; expose no live model evaluation command.
 
@@ -146,9 +146,9 @@ Use a single JSON object with exactly these case-sensitive fields and types. It 
 
 Each `scope` identifies an existing output-relative file/directory, using `/` between components of ASCII letters, digits, dots, hyphens or underscores. Use meaningful non-identifying paths, not the output root, inventory itself, absolute paths, URLs, globs, links/junctions or `.`/`..` components. Cover all data-bearing text, UI records, graphics, captures and derivatives. Group artifacts only when origins agree; record distinct contributions separately for mixed-origin derivatives.
 
-`method` is `"model"`, `"manual"` (human-authored) or `"deterministic"` (repeatable non-model process). For `"model"`, `modelChannelCategory` must be a non-secret category: `"organization-managed"`, `"third-party-managed"` or `"on-device"`. This describes the known service channel, not a verified inference route; local output does not imply `"on-device"`. For other methods it must be JSON `null`, not omitted or a string. Record a capture's actual method and also the origin of what it depicts; deterministic capture does not make model-written content deterministic.
+`method` is `"model"`, `"manual"` (human-authored) or `"deterministic"` (repeatable non-model process). For `"model"`, `modelChannelCategory` must be a non-secret category: `"organization-managed"`, `"third-party-managed"` or `"on-device"`, or the literal `"unobserved"` when neither the operator nor the host can state the category. This describes the known service channel, not a verified inference route; local output does not imply `"on-device"`. `"unobserved"` records missing evidence: it is not a verified origin, does not satisfy a policy that requires the channel to be known or verified (that remains a pre-write `policy-requirement-unmet` stop) and is not clearance. Checkers from earlier versions of this pack reject `"unobserved"`; validate with the checkers copied from the same pack. For other methods it must be JSON `null`, not omitted or a string. Record a capture's actual method and also the origin of what it depicts; deterministic capture does not make model-written content deterministic.
 
-Never store raw prompts, source data, people's names, credentials, approval-case identifiers, endpoint addresses or internal URLs. Do not infer unknown origins or invent a channel to pass. Missing/malformed metadata means governance readiness not met: origin unknown. Even complete metadata neither verifies the account nor authorizes use, reuse or release.
+Never store raw prompts, source data, people's names, credentials, approval-case identifiers, endpoint addresses or internal URLs. Do not infer unknown origins or invent a channel to pass; record `"unobserved"` instead of guessing a category. Missing/malformed metadata means governance readiness not met: origin unknown. Even complete metadata neither verifies the account nor authorizes use, reuse or release.
 
 ## Twelve-quest sequence
 

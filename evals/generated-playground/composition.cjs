@@ -7,7 +7,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { crc32 } = require('node:zlib');
 const { parse } = require('yaml');
 const {
-  authorRoot, CheckError, requireEvidence, hasFields, playgroundDirectory, localItem,
+  authorRoot, localGitEnv, CheckError, requireEvidence, hasFields, playgroundDirectory, localItem,
   readText, readJson, sha256, fileList, reportError
 } = require('./local-files.cjs');
 const { inspectFrontend, observeOfflineStartup } = require('./frontend.cjs');
@@ -19,6 +19,9 @@ const assets = {
   'scripts/Test-QuestFlag.ps1': 'scripts/Test-QuestFlag.ps1',
   'scripts/LICENSE': 'LICENSE'
 };
+const packFiles = ['LICENSE', 'SKILL.md', 'scripts/Test-QuestFlag.ps1', 'scripts/Test-QuestReadiness.ps1'];
+// `unobserved` records an unknown service category; it never verifies origin or satisfies a policy.
+const modelChannelCategories = ['organization-managed', 'third-party-managed', 'on-device', 'unobserved'];
 const outputSpec = 'evals/eagledesk-quests/eval.yaml';
 const screenshot = 'docs/images/eagledesk.png';
 const recognizedLicenses = new Set([
@@ -333,17 +336,42 @@ function unseededInventory(root) {
       /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(artifact.scope) && artifact.scope.toLowerCase() !== 'docs/workshop-data.json',
     'An inventory scope does not name an output file or directory.');
     requireEvidence(artifact.method === 'model'
-      ? ['organization-managed', 'third-party-managed', 'on-device'].includes(artifact.modelChannelCategory)
+      ? modelChannelCategories.includes(artifact.modelChannelCategory)
       : ['manual', 'deterministic'].includes(artifact.method) && artifact.modelChannelCategory === null,
     'An inventory entry has an unknown or inconsistent method and model-channel declaration.');
     localItem(root, artifact.scope, 'item');
     return artifact.scope;
   });
+  const unobserved = inventory.artifacts.filter(artifact => artifact.modelChannelCategory === 'unobserved').length;
   const scoped = fileList(root).filter(file => file !== 'docs/workshop-data.json' &&
     (file === 'README.md' || /^(?:app|docs|quests)\//.test(file)));
   requireEvidence(scoped.every(file => scopes.some(scope => scope === file || file.startsWith(`${scope}/`))),
     'At least one generated app, document, quest or capture file is missing from the inventory scopes.');
-  return `${scoped.length} workshop files are covered by declared local scopes; coverage does not verify origin or clearance.`;
+  return `${scoped.length} workshop files are covered by declared local scopes` +
+    (unobserved ? `; model channel category unobserved in ${unobserved} artifact declaration(s)` : '') +
+    '; coverage does not verify origin or clearance.';
+}
+
+function evaluatorRevision(root = authorRoot) {
+  const env = localGitEnv();
+  const git = args => spawnSync('git', ['-C', root, ...args], { env, encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  const head = git(['rev-parse', '--verify', 'HEAD']);
+  const commit = head.status === 0 && /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(head.stdout.trim()) ? head.stdout.trim() : null;
+  if (!commit) return { commit: null, worktree: 'unavailable' };
+  const status = git(['status', '--porcelain', '--untracked-files=all']);
+  return { commit, worktree: status.status !== 0 ? 'unavailable' : status.stdout.trim() ? 'modified' : 'clean' };
+}
+
+// Identifies the bytes the evaluator compared against; it is not proof of which pack generated an output.
+function packIdentity(directory = pack, root = authorRoot) {
+  const digest = file => {
+    try { return sha256(fs.readFileSync(path.join(directory, file))); } catch { return null; }
+  };
+  return {
+    algorithm: 'sha256',
+    files: Object.fromEntries(packFiles.map(file => [file, digest(file)])),
+    evaluatorRevision: evaluatorRevision(root)
+  };
 }
 
 const checks = {
@@ -368,4 +396,16 @@ async function checkComposition(root, check, options = {}) {
   }
 }
 
-module.exports = { checkComposition, compositionChecks: Object.keys(checks), hasNoSetup, questIds };
+async function compositionReceipt(root, names, options) {
+  const before = packIdentity();
+  const results = [];
+  for (const name of names) results.push(await checkComposition(root, name, options));
+  if (!isDeepStrictEqual(before, packIdentity())) {
+    return { packIdentity: before, results: names.map(check => ({
+      check, status: 'not-testable', evidence: 'Pack identity changed during evaluation. Rerun with a stable author checkout.'
+    })) };
+  }
+  return { packIdentity: before, results };
+}
+
+module.exports = { checkComposition, compositionChecks: Object.keys(checks), compositionReceipt, hasNoSetup, packFiles, packIdentity, questIds };

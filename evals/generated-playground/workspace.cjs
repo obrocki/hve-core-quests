@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { CheckError, playgroundDirectory, localItem } = require('./local-files.cjs');
+const { CheckError, playgroundDirectory, localItem, localGitEnv } = require('./local-files.cjs');
 const { steps } = require('./hve-steps.cjs');
 
 const commitId = value => typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value);
@@ -17,8 +17,7 @@ function checkWorkspace(workspace, quest, pins = {}) {
     const root = playgroundDirectory(workspace);
     if (!fs.existsSync(path.join(root, '.git'))) throw new CheckError('standalone-git-baseline-unavailable', 'not-run');
     localItem(root, '.git', 'directory');
-    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))),
-      GIT_OPTIONAL_LOCKS: '0' };
+    const env = localGitEnv();
     const git = (...args) => {
       const result = spawnSync('git', ['--no-pager', '--no-replace-objects', '-C', root,
         '-c', 'core.fsmonitor=false', ...args], {
