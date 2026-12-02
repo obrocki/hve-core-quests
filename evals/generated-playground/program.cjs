@@ -1,6 +1,6 @@
 'use strict';
 
-const { checkComposition, compositionChecks, questIds } = require('./composition.cjs');
+const { checkComposition, compositionChecks, packIdentity, questIds } = require('./composition.cjs');
 const { checkBehavior } = require('./behavior.cjs');
 
 async function runVally([kind, check]) {
@@ -16,7 +16,8 @@ async function runVally([kind, check]) {
   const passed = result.status === 'pass';
   console.log(JSON.stringify({
     name: 'program', kind: 'code', status: ['pass', 'fail'].includes(result.status) ? 'success' : 'error',
-    score: Number(passed), passed, evidence: result.evidence, metadata: result
+    score: Number(passed), passed, evidence: result.evidence,
+    metadata: kind === 'composition' ? { ...result, packIdentity: packIdentity() } : result
   }));
 }
 
@@ -35,7 +36,7 @@ async function main([kind, argument, ...rest]) {
   } else {
     for (const quest of questIds) results.push(checkBehavior(root, quest));
   }
-  console.log(JSON.stringify(results, null, 2));
+  console.log(JSON.stringify(kind === 'composition' ? { packIdentity: packIdentity(), results } : results, null, 2));
   process.exitCode = results.some(result => ['error', 'not-run', 'not-testable'].includes(result.status)) ? 2
     : results.some(result => result.status === 'fail') ? 1 : 0;
 }

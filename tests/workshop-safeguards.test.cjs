@@ -195,11 +195,11 @@ test('repository and installed checker agree on a separate data-free scaffold', 
     assert.equal(run.status, 0, run.stderr);
     const results = run.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line));
     assert.equal(results.length, rows.length * 4);
-    rows.forEach(([name, , failure], i) => {
+    rows.forEach(([name, , failure, , success], i) => {
       const group = results.slice(i * 4, i * 4 + 4);
       for (const output of group.slice(1)) assert.deepEqual(output, group[0], name);
       assert.equal(group[0].ok, !failure, `${name}: ${group[0].message}`);
-      assert.match(group[0].message, failure || /Distribution: not-cleared.*does not verify origin/);
+      assert.match(group[0].message, failure || success || /Distribution: not-cleared.*does not verify origin/);
     });
   }
 
@@ -265,7 +265,17 @@ test('repository and installed checker agree on a separate data-free scaffold', 
         ...['organization-managed','third-party-managed','on-device'].map(channel => ({
           scope: 'app/web/index.html', method: 'model', modelChannelCategory: channel })),
         { ...artifact, scope: 'docs/images/eagledesk.png', method: 'deterministic' }
-      ] }],
+      ] }, undefined, undefined, /^(?!.*unobserved).*Distribution: not-cleared.*does not verify origin/],
+      ['unobserved model channel', { ...manifest, artifacts: [
+        ...['app/web/index.html', 'app/web'].map(scope => ({ scope, method: 'model', modelChannelCategory: 'unobserved' })),
+        { scope: 'README.md', method: 'model', modelChannelCategory: 'on-device' },
+        { ...artifact, scope: 'docs/images/eagledesk.png', method: 'deterministic' }
+      ] }, undefined, undefined, /unobserved in 2 artifact declaration\(s\)\. Distribution: not-cleared.*does not verify origin/],
+      ['model without category', { ...manifest, artifacts: [{ scope: 'app/web', method: 'model' }] }, unknown],
+      ...['Unobserved', 'UNOBSERVED', 'unobserved ', 'unknown', 'not-observed', '', ['unobserved'], true].map(category =>
+        [`model category ${JSON.stringify(category)}`, withArtifact({ method: 'model', modelChannelCategory: category }), unknown]),
+      ...['manual', 'deterministic'].map(method =>
+        [`${method} with unobserved`, withArtifact({ method, modelChannelCategory: 'unobserved' }), unknown]),
       ['older output', null, unknown], ['bad JSON', '{', unknown], ['wrong root', [manifest], unknown],
       ['duplicate field', JSON.stringify(manifest).replace('"schemaVersion":1', '"schemaVersion":2,"schemaVersion":1'), unknown],
       ...[{ schemaVersion: '1' }, { schemaVersion: 2 }, { purpose: 'model-training' }, { inputMode: 'seeded' },

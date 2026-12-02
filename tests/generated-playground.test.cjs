@@ -1,13 +1,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { parse } = require('yaml');
-const { checkComposition, compositionChecks, questIds } = require('../evals/generated-playground/composition.cjs');
+const {
+  checkComposition, compositionChecks, packFiles, packIdentity, questIds
+} = require('../evals/generated-playground/composition.cjs');
 const { checkBehavior, outcomes } = require('../evals/generated-playground/behavior.cjs');
 
 const repo = path.resolve(__dirname, '..');
@@ -83,6 +86,7 @@ test('Vally MockExecutor and all composition graders leave an unconfigured brows
   const executor = new MockExecutor();
   const composition = await loadEvalSpec(path.join(suite, 'composition.eval.yaml'));
   structure(output.write);
+  const { files: packDigests } = packIdentity();
   const seen = [];
   for (const stimulus of composition.stimuli) {
     const trajectory = await executor.execute(stimulus, { workDir: workspace.root, skills: [] });
@@ -92,6 +96,7 @@ test('Vally MockExecutor and all composition graders leave an unconfigured brows
       HVE_QUEST_PLAYGROUND: output.root, HVE_QUEST_CHROMIUM: ''
     })], { stimulus });
     const detail = evaluation.details[0];
+    assert.deepEqual(detail.metadata?.packIdentity?.files, packDigests, detail.metadata?.check);
     seen.push([detail.metadata?.check, detail.metadata?.status, detail.evidence]);
   }
   assert.deepEqual(seen.map(([check, status]) => [check, status]), compositionChecks.map(check =>
@@ -256,6 +261,66 @@ test('composition distinguishes wrong evidence from incomplete licensing and pro
   clues[1].quest = 2;
   write('quests/clues.json', JSON.stringify(clues).replace('"quest":2', '"quest":3,"quest":2'));
   assert.match((await checkComposition(root, 'clue-discovery')).evidence, /duplicate or ambiguous JSON/);
+});
+
+test('inventory grader accepts the packaged model channel categories, including the literal unobserved', async t => {
+  const { root, write } = temp(t);
+  structure(write);
+  const base = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'workshop-data.json'), 'utf8'));
+  const scope = base.artifacts[0].scope;
+  const inventory = entry => {
+    write('docs/workshop-data.json', { ...base, artifacts: [entry, ...base.artifacts.slice(1)] });
+    return checkComposition(root, 'unseeded-inventory');
+  };
+  for (const category of ['organization-managed', 'third-party-managed', 'on-device']) {
+    const known = await inventory({ scope, method: 'model', modelChannelCategory: category });
+    assert.equal(known.status, 'pass', category);
+    assert.doesNotMatch(known.evidence, /unobserved/);
+  }
+  const unobserved = await inventory({ scope, method: 'model', modelChannelCategory: 'unobserved' });
+  assert.equal(unobserved.status, 'pass');
+  assert.match(unobserved.evidence, /unobserved in 1 artifact declaration\(s\); coverage does not verify origin or clearance/);
+  for (const [name, entry, evidence] of [
+    ['model null', { scope, method: 'model', modelChannelCategory: null }, /inconsistent method/],
+    ['model missing field', { scope, method: 'model' }, /does not name an output file/],
+    ...['Unobserved', 'unobserved ', 'unknown', '', ['unobserved'], true].map(category =>
+      [`model ${JSON.stringify(category)}`, { scope, method: 'model', modelChannelCategory: category }, /inconsistent method/]),
+    ...['manual', 'deterministic'].map(method =>
+      [`${method} unobserved`, { scope, method, modelChannelCategory: 'unobserved' }, /inconsistent method/])
+  ]) {
+    const result = await inventory(entry);
+    assert.equal(result.status, 'fail', name);
+    assert.match(result.evidence, evidence, name);
+  }
+});
+
+test('composition receipt records a run-time pack identity outside the pack', async t => {
+  const { root, write } = temp(t);
+  const packDir = path.join(repo, '.github', 'skills', 'legacy-quest-formula');
+  const identity = packIdentity();
+  assert.equal(identity.algorithm, 'sha256');
+  assert.deepEqual(Object.keys(identity.files), packFiles);
+  for (const file of packFiles) assert.equal(identity.files[file], digest(fs.readFileSync(path.join(packDir, file))), file);
+  const head = spawnSync('git', ['-C', repo, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8', windowsHide: true });
+  assert.equal(identity.evaluatorRevision.commit, head.status === 0 ? head.stdout.trim() : null);
+  assert.ok(['clean', 'modified', 'unavailable'].includes(identity.evaluatorRevision.worktree));
+  for (const file of packFiles) write(file, fs.readFileSync(path.join(packDir, file)));
+  assert.deepEqual(packIdentity(root).files, identity.files);
+  write('SKILL.md', `${fs.readFileSync(path.join(packDir, 'SKILL.md'), 'utf8')}\n`);
+  const changed = packIdentity(root).files;
+  assert.deepEqual(packFiles.filter(file => changed[file] !== identity.files[file]), ['SKILL.md']);
+
+  const env = { ...process.env };
+  delete env.HVE_QUEST_PLAYGROUND;
+  delete env.HVE_QUEST_CHROMIUM;
+  const cli = spawnSync(process.execPath, [checker, 'composition'], { encoding: 'utf8', env, windowsHide: true });
+  assert.ifError(cli.error);
+  assert.equal(cli.status, 2, cli.stderr);
+  const receipt = JSON.parse(cli.stdout);
+  assert.deepEqual(Object.keys(receipt), ['packIdentity', 'results']);
+  assert.deepEqual(receipt.packIdentity.files, identity.files);
+  assert.deepEqual(receipt.results.map(result => result.check), compositionChecks);
+  assert.ok(receipt.results.every(result => result.status !== 'pass'));
 });
 
 test('author discovery accepts the same standalone comment syntax as the packaged readiness checker', async t => {

@@ -27,6 +27,8 @@ No model, sign-in, installation, or sample data is needed. Read the [quest seque
 
 Local means the exercise files stay on your machine, not that the model runs there. Use the service only if your agreements and policies permit teaching this audience. If they require a particular route, fallback, isolation or independent verification, satisfy that requirement first; if you cannot, use the instruction-only workshop. Otherwise, settings Copilot Chat does not expose are recorded as unobserved, not treated as a reason to stop.
 
+The origin inventory records the service category you know (organization-managed, third-party-managed or on-device), which does not require host telemetry. If neither you nor the host can state it, the inventory records the literal `unobserved` category. That records missing evidence, not a verified origin, policy satisfaction or clearance. Readiness checkers from packs before this change reject `unobserved`; validate an output with the checkers copied from the same pack.
+
 1. Copy only the [four-file formula directory](.github/skills/legacy-quest-formula/) under `.github/skills/` in a fresh workspace. Start a new chat there with no attachments, prior examples or retrieved sources. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) separately if you will use its tools for the quests.
 2. Replace the placeholders below with a label you invent for this run and a **new or empty local directory outside the workspace and formula checkout**. Send both lines as one Copilot Chat message if the confirmation is true. `airline-name` and a three-uppercase-letter `airline-code` are optional invented labels. Do not supply examples; there is no seeded mode, even for maintainers.
 
@@ -63,6 +65,19 @@ The scripts avoid generating different validation rules for every customer; ther
 
 Everything outside the skill folder is repository metadata, documentation or the **author-only workbench**. Customers do not need root `package.json`/lockfile, `tests/`, `scripts/eval-preflight.cjs`, `evals/` or author evidence to generate the exercise. The generation procedure must not consult those files as examples.
 
+### What each path needs
+
+| Path | Needs | Does not need |
+|---|---|---|
+| Instruction-only workshop | This README and the skill text. | A model, sign-in, installation or sample data. |
+| Generate an output | The four-file pack in a fresh eligible Copilot Chat workspace and the run confirmation. | This repository's npm manifest, tests or evaluation results. |
+| Open the generated frontend | A local browser. | A backend, container, network or npm installation. |
+| Validate the generated output (Checkpoint 4) | PowerShell 7, Node.js 22.14+ with npm for the output's own locked `@microsoft/vally-cli` 0.20.0, and a trusted local browser or eligible human for offline interaction and capture. | This repository's workbench. |
+| Author workbench ([maintainer checks](#maintainer-checks)) | Node.js 22.14+, npm, PowerShell 7 and this checkout's locked devDependencies. | A model run or a generated output; tests use synthetic local fixtures. |
+| Native HVE Core quest practice | A separate [HVE Core installation](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) on an eligible path. | The author workbench. |
+
+Restoring locked packages may need access to a package registry or a local mirror, depending on your environment. A missing tool, package or browser leaves the affected check `not-run` or unavailable and the output incomplete; it is never reported as Pass.
+
 ## Maintainer checks
 
 From this repository, use Node.js 22.14 or newer, npm, and PowerShell 7. The frontend itself needs none of these tools.
@@ -73,7 +88,7 @@ npm run eval:lint
 npm test
 ```
 
-`eval:lint` validates the [twelve procedural Vally cases](evals/eagledesk-quests/eval.yaml) and the [author-only generated-playground suites](evals/generated-playground/README.md) without running agents. `npm test` exercises safeguards and graders offline. The supported `npm run eval` entry **stops before model contact**: no trusted binding establishes the effective service/model and fallback for this executor. No environment switch enables it. Do not stage old fixtures or run a runner directly as a substitute.
+`eval:lint` validates the [twelve procedural Vally cases](evals/eagledesk-quests/eval.yaml) and the [author-only generated-playground suites](evals/generated-playground/README.md) without running agents. The procedural cases, and the twelve a generated output declares, are lint-only with no model entry: a lint pass, echoed text or a no-op run is never quest success or learner competency. `npm test` exercises safeguards and graders offline. The supported `npm run eval` entry **stops before model contact**: no trusted binding establishes the effective service/model and fallback for this executor. No environment switch enables it. Do not stage old fixtures or run a runner directly as a substitute.
 
 To inspect a separately generated local output:
 
@@ -85,6 +100,22 @@ pwsh .github/skills/legacy-quest-formula/scripts/Test-QuestFlag.ps1 -OutputPath 
 
 The [validation checkpoint](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-4-static-validation-and-offline-observation) explains what these results mean. Missing provenance in an older output means origin unknown; do not reconstruct it to make a check pass.
 
-Author regressions check the exact four-file boundary, self-contained links, retained safety/quest contracts, unique static grader names and checker behavior from an isolated pack. They do not prove that a new generation obeys the prompt. Historical suites that failed before executing probes provide no model-quality score. Matched fresh-generation comparisons and native HVE walkthroughs need independently verified clean context and an approved use/route; the current live-evaluation entry remains disabled. Report artifact results, native workflow status, human approvals and runtime observations separately rather than claiming the checks guarantee a completed HVE lifecycle.
+Author regressions check the exact four-file boundary, self-contained links, retained safety/quest contracts, unique static grader names and checker behavior from an isolated pack. They do not prove that a new generation obeys the prompt. Historical suites that failed before executing probes provide no model-quality score. Counts reported from earlier runs belong to their own activity, prompt, revision and denominator; they are not pooled into a consistency or pass rate. Matched fresh-generation comparisons and native HVE walkthroughs need independently verified clean context and an approved use/route; the current live-evaluation entry remains disabled. Report artifact results, native workflow status, human approvals and runtime observations separately rather than claiming the checks guarantee a completed HVE lifecycle.
+
+### Release receipt
+
+No CI workflow runs these checks. Before calling a revision release-checked, run the existing commands from a clean checkout of that exact commit and record a receipt:
+
+```shell
+git rev-parse HEAD
+git status --porcelain
+node --version; npm --version; pwsh --version
+npm ci
+npm test
+npm run eval:lint
+npm run test:generated
+```
+
+Record the full head SHA and clean status, the tool versions, `@microsoft/vally-cli` and `playwright-core` versions from the lockfile, and pass, fail, skip and unavailable counts for each command, including the optional browser test that `npm run test:generated` skips unless `HVE_QUEST_TEST_CHROMIUM` names a trusted local Chromium. When an output was evaluated, add the composition [pack identity](evals/generated-playground/README.md#pack-identity-receipt). A skipped or unavailable check is not a pass, and any source change makes an earlier receipt describe only its own head.
 
 The [MIT license](LICENSE) covers this software. Earlier versions credited 98.css (MIT) and FontStruction fonts by lou (CC BY-SA 3.0); those assets are not included in this instruction tree. Retain applicable third-party notices in any output that uses the corresponding components.
