@@ -7,6 +7,11 @@ const { parseDocument } = require('yaml');
 
 const authorRoot = path.resolve(__dirname, '..', '..');
 
+function localGitEnv() {
+  return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))),
+    GIT_OPTIONAL_LOCKS: '0' };
+}
+
 class CheckError extends Error {
   constructor(message, status = 'fail') {
     super(message);
@@ -117,6 +122,6 @@ function reportError(error) {
 }
 
 module.exports = {
-  authorRoot, CheckError, requireEvidence, hasFields, inside, playgroundDirectory, localItem,
+  authorRoot, localGitEnv, CheckError, requireEvidence, hasFields, inside, playgroundDirectory, localItem,
   readText, readJson, sha256, fileDigest, fileList, reportError
 };

@@ -1,6 +1,6 @@
 'use strict';
 
-const { checkComposition, compositionChecks, packIdentity, questIds } = require('./composition.cjs');
+const { compositionReceipt, compositionChecks, questIds } = require('./composition.cjs');
 const { checkBehavior } = require('./behavior.cjs');
 
 async function runVally([kind, check]) {
@@ -9,15 +9,18 @@ async function runVally([kind, check]) {
     console.log(JSON.stringify(nativeVally(check, process.env)));
     return;
   }
-  const result = kind === 'composition'
-    ? await checkComposition(process.env.HVE_QUEST_PLAYGROUND, check, { chromium: process.env.HVE_QUEST_CHROMIUM })
-    : kind === 'behavior' ? checkBehavior(process.env.EVALUATE_WORKSPACE, check)
+  let result;
+  if (kind === 'composition') {
+    const receipt = await compositionReceipt(process.env.HVE_QUEST_PLAYGROUND, [check], { chromium: process.env.HVE_QUEST_CHROMIUM });
+    result = { ...receipt.results[0], packIdentity: receipt.packIdentity };
+  } else {
+    result = kind === 'behavior' ? checkBehavior(process.env.EVALUATE_WORKSPACE, check)
       : { status: 'error', evidence: 'Unknown grader category.' };
+  }
   const passed = result.status === 'pass';
   console.log(JSON.stringify({
     name: 'program', kind: 'code', status: ['pass', 'fail'].includes(result.status) ? 'success' : 'error',
-    score: Number(passed), passed, evidence: result.evidence,
-    metadata: kind === 'composition' ? { ...result, packIdentity: packIdentity() } : result
+    score: Number(passed), passed, evidence: result.evidence, metadata: result
   }));
 }
 
@@ -28,15 +31,11 @@ async function main([kind, argument, ...rest]) {
     return;
   }
   const root = argument ?? process.env.HVE_QUEST_PLAYGROUND;
-  const results = [];
-  if (kind === 'composition') {
-    for (const check of compositionChecks) {
-      results.push(await checkComposition(root, check, { chromium: process.env.HVE_QUEST_CHROMIUM }));
-    }
-  } else {
-    for (const quest of questIds) results.push(checkBehavior(root, quest));
-  }
-  console.log(JSON.stringify(kind === 'composition' ? { packIdentity: packIdentity(), results } : results, null, 2));
+  const output = kind === 'composition'
+    ? await compositionReceipt(root, compositionChecks, { chromium: process.env.HVE_QUEST_CHROMIUM })
+    : questIds.map(quest => checkBehavior(root, quest));
+  console.log(JSON.stringify(output, null, 2));
+  const results = kind === 'composition' ? output.results : output;
   process.exitCode = results.some(result => ['error', 'not-run', 'not-testable'].includes(result.status)) ? 2
     : results.some(result => result.status === 'fail') ? 1 : 0;
 }

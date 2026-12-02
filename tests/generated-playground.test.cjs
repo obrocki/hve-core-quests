@@ -9,7 +9,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { parse } = require('yaml');
 const {
-  checkComposition, compositionChecks, packFiles, packIdentity, questIds
+  checkComposition, compositionChecks, compositionReceipt, packFiles, packIdentity, questIds
 } = require('../evals/generated-playground/composition.cjs');
 const { checkBehavior, outcomes } = require('../evals/generated-playground/behavior.cjs');
 
@@ -301,7 +301,8 @@ test('composition receipt records a run-time pack identity outside the pack', as
   assert.equal(identity.algorithm, 'sha256');
   assert.deepEqual(Object.keys(identity.files), packFiles);
   for (const file of packFiles) assert.equal(identity.files[file], digest(fs.readFileSync(path.join(packDir, file))), file);
-  const head = spawnSync('git', ['-C', repo, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8', windowsHide: true });
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+  const head = spawnSync('git', ['-C', repo, 'rev-parse', '--verify', 'HEAD'], { env: cleanEnv, encoding: 'utf8', windowsHide: true });
   assert.equal(identity.evaluatorRevision.commit, head.status === 0 ? head.stdout.trim() : null);
   assert.ok(['clean', 'modified', 'unavailable'].includes(identity.evaluatorRevision.worktree));
   for (const file of packFiles) write(file, fs.readFileSync(path.join(packDir, file)));
@@ -310,7 +311,7 @@ test('composition receipt records a run-time pack identity outside the pack', as
   const changed = packIdentity(root).files;
   assert.deepEqual(packFiles.filter(file => changed[file] !== identity.files[file]), ['SKILL.md']);
 
-  const env = { ...process.env };
+  const env = { ...cleanEnv, GIT_DIR: path.join(root, '.git'), GIT_WORK_TREE: root, GIT_INDEX_FILE: path.join(root, 'index') };
   delete env.HVE_QUEST_PLAYGROUND;
   delete env.HVE_QUEST_CHROMIUM;
   const cli = spawnSync(process.execPath, [checker, 'composition'], { encoding: 'utf8', env, windowsHide: true });
@@ -318,9 +319,29 @@ test('composition receipt records a run-time pack identity outside the pack', as
   assert.equal(cli.status, 2, cli.stderr);
   const receipt = JSON.parse(cli.stdout);
   assert.deepEqual(Object.keys(receipt), ['packIdentity', 'results']);
-  assert.deepEqual(receipt.packIdentity.files, identity.files);
+  assert.deepEqual(receipt.packIdentity, identity);
   assert.deepEqual(receipt.results.map(result => result.check), compositionChecks);
   assert.ok(receipt.results.every(result => result.status !== 'pass'));
+});
+
+test('a changed pack leaves the whole composition receipt unavailable', async t => {
+  const { root, write } = temp(t);
+  structure(write);
+  const names = ['pack-integrity', 'unseeded-inventory'];
+  const stable = await compositionReceipt(root, names);
+  assert.deepEqual(stable.results.map(result => result.status), ['pass', 'pass']);
+
+  const skill = path.join(repo, '.github', 'skills', 'legacy-quest-formula', 'SKILL.md');
+  const read = fs.readFileSync;
+  let edited = false;
+  t.mock.method(fs, 'readFileSync', (file, ...args) =>
+    edited && file === skill ? Buffer.from('Changed during evaluation') : read(file, ...args));
+  const pending = compositionReceipt(root, names);
+  edited = true;
+  const receipt = await pending;
+  assert.deepEqual(receipt.packIdentity, stable.packIdentity);
+  assert.deepEqual(receipt.results.map(({ check, status }) => [check, status]), names.map(name => [name, 'not-testable']));
+  for (const result of receipt.results) assert.match(result.evidence, /identity changed during evaluation/);
 });
 
 test('author discovery accepts the same standalone comment syntax as the packaged readiness checker', async t => {

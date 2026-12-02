@@ -7,7 +7,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { crc32 } = require('node:zlib');
 const { parse } = require('yaml');
 const {
-  authorRoot, CheckError, requireEvidence, hasFields, playgroundDirectory, localItem,
+  authorRoot, localGitEnv, CheckError, requireEvidence, hasFields, playgroundDirectory, localItem,
   readText, readJson, sha256, fileList, reportError
 } = require('./local-files.cjs');
 const { inspectFrontend, observeOfflineStartup } = require('./frontend.cjs');
@@ -353,7 +353,8 @@ function unseededInventory(root) {
 }
 
 function evaluatorRevision(root = authorRoot) {
-  const git = args => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  const env = localGitEnv();
+  const git = args => spawnSync('git', ['-C', root, ...args], { env, encoding: 'utf8', timeout: 30_000, windowsHide: true });
   const head = git(['rev-parse', '--verify', 'HEAD']);
   const commit = head.status === 0 && /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(head.stdout.trim()) ? head.stdout.trim() : null;
   if (!commit) return { commit: null, worktree: 'unavailable' };
@@ -395,4 +396,16 @@ async function checkComposition(root, check, options = {}) {
   }
 }
 
-module.exports = { checkComposition, compositionChecks: Object.keys(checks), hasNoSetup, packFiles, packIdentity, questIds };
+async function compositionReceipt(root, names, options) {
+  const before = packIdentity();
+  const results = [];
+  for (const name of names) results.push(await checkComposition(root, name, options));
+  if (!isDeepStrictEqual(before, packIdentity())) {
+    return { packIdentity: before, results: names.map(check => ({
+      check, status: 'not-testable', evidence: 'Pack identity changed during evaluation. Rerun with a stable author checkout.'
+    })) };
+  }
+  return { packIdentity: before, results };
+}
+
+module.exports = { checkComposition, compositionChecks: Object.keys(checks), compositionReceipt, hasNoSetup, packFiles, packIdentity, questIds };
