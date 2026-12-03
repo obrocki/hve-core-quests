@@ -1,12 +1,26 @@
 # HVE Core Quests
 
+![Flight 95 title card, an illustration rather than a screenshot: a battleship-gray Windows 95-era window with a pixel airliner and a boarding pass for twelve quests, boarding at gate 01, Documentation.](docs/diagrams/flight95-title-card.svg)
+
+<p align="center"><sub>Illustrated title card in the Flight 95 style, not a screenshot. Every playground is generated fresh, so capture your own locally.</sub></p>
+
+| [🛫 Start here](#start-here-instruction-only-workshop) | [💾 Generate](#generate-a-local-playground) | [🧭 Run with HVE Core](#run-the-quests-with-hve-core) | [🏗️ Architecture](#three-tier-reservation-system) | [📦 Customer pack](#customer-pack-and-author-workbench) | [🔧 Maintainers](#maintainer-checks) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+
+**Flight 95** is the workshop's nickname for this scenario: a battleship-gray, Windows 95-era airline reservation app that you generate fresh, give your own invented name, then investigate and modernize across twelve quests.
+
 This repository contains **workshop instructions**, not a sample dataset or a runnable application. Twelve quests teach people to investigate and modernize a legacy reservation system. A separately created playground runs locally; neither the playground nor its screenshots belong in the public instruction set.
 
 ## Start here: instruction-only workshop
 
-No model, sign-in, installation, or sample data is needed. Read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formula/SKILL.md#twelve-quest-sequence) in order. Start with **01 Documentation**: draw the boundary between the offline frontend and an optional service, then write a launch note that explains what does *not* need to be running. For later quests, work from the objectives: sketch a research plan, identify assumptions, or draft acceptance criteria. Mark missing observations as unknown rather than inventing evidence.
+> [!TIP]
+> **Boarding call:** no model, sign-in, installation, or sample data is needed.
+
+Read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formula/SKILL.md#twelve-quest-sequence) in order. Start with **01 Documentation**: draw the boundary between the offline frontend and an optional service, then write a launch note that explains what does *not* need to be running. For later quests, work from the objectives: sketch a research plan, identify assumptions, or draft acceptance criteria. Mark missing observations as unknown rather than inventing evidence.
 
 ### The twelve quests
+
+🛫 **Departures board:** board at quest 01 and fly the rest in order.
 
 | Quest | Practice | Instruction-only activity |
 |---|---|---|
@@ -25,12 +39,13 @@ No model, sign-in, installation, or sample data is needed. Read the [quest seque
 
 ## Generate a local playground
 
-Local means the exercise files stay on your machine, not that the model runs there. Use the service only if your agreements and policies permit teaching this audience. If they require a particular route, fallback, isolation or independent verification, satisfy that requirement first; if you cannot, use the instruction-only workshop. Otherwise, settings Copilot Chat does not expose are recorded as unobserved, not treated as a reason to stop.
+> [!IMPORTANT]
+> **Pre-flight check.** Local means the exercise files stay on your machine, not that the model runs there. Use the service only if your agreements and policies permit teaching this audience. If they require a particular route, fallback, isolation or independent verification, satisfy that requirement first; if you cannot, use the instruction-only workshop. Otherwise, settings Copilot Chat does not expose are recorded as unobserved, not treated as a reason to stop.
 
 The origin inventory records the service category you know (organization-managed, third-party-managed or on-device), which does not require host telemetry. If neither you nor the host can state it, the inventory records the literal `unobserved` category. That records missing evidence, not a verified origin, policy satisfaction or clearance. Readiness checkers from packs before this change reject `unobserved`; validate an output with the checkers copied from the same pack.
 
-1. Copy only the [four-file formula directory](.github/skills/legacy-quest-formula/) under `.github/skills/` in a fresh workspace. Start a new chat there with no attachments, prior examples or retrieved sources. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) separately if you will use its tools for the quests.
-2. Replace the placeholders below with a label you invent for this run and a **new or empty local directory outside the workspace and formula checkout**. Send both lines as one Copilot Chat message if the confirmation is true. `airline-name` and a three-uppercase-letter `airline-code` are optional invented labels. Do not supply examples; there is no seeded mode, even for maintainers.
+1. 📁 Copy only the [four-file formula directory](.github/skills/legacy-quest-formula/) under `.github/skills/` in a fresh workspace. Start a new chat there with no attachments, prior examples or retrieved sources. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) separately if you will use its tools for the quests.
+2. ✍️ Replace the placeholders below with a label you invent for this run and a **new or empty local directory outside the workspace and formula checkout**. Send both lines as one Copilot Chat message if the confirmation is true. `airline-name` and a three-uppercase-letter `airline-code` are optional invented labels. Do not supply examples; there is no seeded mode, even for maintainers.
 
    ```text
    /legacy-quest-formula system-name=<invented-label> output="C:\Workshops\<new-folder>"
@@ -39,12 +54,47 @@ The origin inventory records the service category you know (organization-managed
 
    An equivalent explicit confirmation for this run works too. If you omit it, the skill asks once before writing; if you decline or cannot confirm, it does not generate. No credentials or legal documents are needed in chat. Confirmation covers only this use, not live evaluation, use by another HVE tool or release.
 
-3. In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
-4. Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
+3. 🌐 In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
+4. 📸 Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
 
 ### Run the quests with HVE Core
 
 Each generated brief ends with a **Run with HVE Core** section: a start line such as `HVE-QUEST 01`, the HVE Core 3.2.2 agent or skill to use, the `HVE-ANCHOR:` source lines to read first, and where to write the deliverable and receipt. `quests/quests.json` holds the same map for agents. The [run map](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-map) lists all twelve; for example, Quest 01 uses the `documentation` skill and Quest 06 the `system-architecture-reviewer` agent, then the `adr-author` skill. Stable `data-testid` handles let a person, agent or browser tool exercise lookup, hold, expiry, reset and the conflict control, not just startup.
+
+🗺️ **Flight plan:** each gate lists the HVE Core 3.2.2 agents (🤖) and skills (🧰) it calls, in order. Quest 01 is boarding.
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 280}, "themeVariables": {"fontFamily": "Tahoma, Verdana, Arial", "primaryColor": "#c0c0c0", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "lineColor": "#808080", "clusterBkg": "#dfdfdf", "clusterBorder": "#000080", "titleColor": "#000080", "edgeLabelBackground": "#ffffff"}}}%%
+flowchart TB
+  subgraph leg1 ["✈️ Leg 1 · discover"]
+    direction LR
+    q01["01 Documentation<br/>🧰 documentation"] --> q02["02 Research<br/>🧰 rpi-research"] --> q03["03 User empathy and design<br/>🤖 dt-coach<br/>→ 🧰 ux-artifacts"] --> q04["04 Requirements<br/>🤖 brd-builder<br/>→ 🤖 prd-builder"]
+  end
+  subgraph leg2 ["✈️ Leg 2 · plan and diagnose"]
+    direction LR
+    q05["05 Backlog planning<br/>🧰 functional-planner"] --> q06["06 Architecture and ADR<br/>🤖 system-architecture-reviewer<br/>→ 🧰 adr-author"] --> q07["07 Root cause<br/>🧰 root-cause-analysis"] --> q08["08 Security<br/>🧰 security-planning"]
+  end
+  subgraph leg3 ["✈️ Leg 3 · harden and deliver"]
+    direction LR
+    q09["09 Supply chain<br/>🤖 sssc-planner"] --> q10["10 Accessibility and privacy<br/>🧰 accessibility<br/>→ 🤖 privacy-planner"] --> q11["11 Responsible AI<br/>and experiments<br/>🤖 rai-planner, then<br/>🤖 experiment-designer<br/>if justified and permitted"] --> q12["12 Implementation,<br/>review and reporting<br/>🧰 rpi-research → rpi-plan<br/>→ rpi-implement<br/>→ rpi-review"]
+  end
+  leg1 --> leg2 --> leg3
+  classDef gate fill:#c0c0c0,stroke:#000000,stroke-width:2px,color:#000000
+  classDef boarding fill:#000080,stroke:#000000,stroke-width:2px,color:#ffffff
+  class q02,q03,q04,q05,q06,q07,q08,q09,q10,q11,q12 gate
+  class q01 boarding
+```
+
+🔁 **Every quest flies the same loop:**
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 280}, "themeVariables": {"fontFamily": "Tahoma, Verdana, Arial", "primaryColor": "#c0c0c0", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "lineColor": "#808080", "edgeLabelBackground": "#ffffff"}}}%%
+flowchart LR
+  start["🎫 Start line<br/>HVE-QUEST NN"] --> pilot["🧭 Agent or skill<br/>from quests/quests.json"] --> anchors["📍 Read the<br/>HVE-ANCHOR lines"] --> receipt["📝 .hve-walkthrough/NN.md<br/>and NN.json receipt"] --> check["✅ Test-QuestReadiness.ps1<br/>-Quest N"]
+  check -. "next quest" .-> start
+  classDef gate fill:#c0c0c0,stroke:#000000,stroke-width:2px,color:#000000
+  class start,pilot,anchors,receipt,check gate
+```
 
 After each quest, write `.hve-walkthrough/NN.md` and `NN.json` in the output and run its exit check from the output directory:
 
@@ -52,7 +102,8 @@ After each quest, write `.hve-walkthrough/NN.md` and `NN.json` in the output and
 pwsh scripts/Test-QuestReadiness.ps1 -OutputPath . -Quest 1
 ```
 
-It checks the receipt's shape, digests, cited source lines, anchor coverage and the preceding quest. Native, human and runtime gates are self-reported; a pass does not verify invocation, workflow completion, human decisions, runtime behavior or competency. If your installed HVE Core is not 3.2.2, verify each named agent or skill before use.
+> [!NOTE]
+> It checks the receipt's shape, digests, cited source lines, anchor coverage and the preceding quest. Native, human and runtime gates are self-reported; a pass does not verify invocation, workflow completion, human decisions, runtime behavior or competency. If your installed HVE Core is not 3.2.2, verify each named agent or skill before use.
 
 ### Three-tier reservation system
 
@@ -60,18 +111,30 @@ It checks the receipt's shape, digests, cited source lines, anchor coverage and 
 
 **Offline, the browser does all three jobs:** HTML and CSS present the interface, JavaScript handles reservations, and browser storage holds the state. Only the connected example uses separate service and data tiers; it can also include a proxy and Mono/XSP WebForms. Classic ASP, VBScript, VB6/COM and T-SQL are source specimens for inspection, not runtime dependencies. The [maintainer tools](#maintainer-checks) check the workshop; they do not run the app.
 
-The [source and interface contract](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-2-executable-source-and-truthful-evidence) describes the battleship-gray Windows 95 airline business app: dense panes, inset fields and beveled controls, without an imitation Start button or taskbar. See the [output contract](.github/skills/legacy-quest-formula/SKILL.md#output-contract) for paths, actual screenshots and provenance requirements. The [safety gate](.github/skills/legacy-quest-formula/SKILL.md#safety-gate) distinguishes local creation, evaluation, cross-team reuse and external distribution. Obtain a separate decision and agreed disclosure for any sample distribution **before** sharing, including a public commit. A fictional-use label is not release approval.
+The [source and interface contract](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-2-executable-source-and-truthful-evidence) describes the battleship-gray Windows 95 airline business app: dense panes, inset fields and beveled controls, without an imitation Start button or taskbar. See the [output contract](.github/skills/legacy-quest-formula/SKILL.md#output-contract) for paths, actual screenshots and provenance requirements. The [safety gate](.github/skills/legacy-quest-formula/SKILL.md#safety-gate) distinguishes local creation, evaluation, cross-team reuse and external distribution.
+
+> [!CAUTION]
+> Obtain a separate decision and agreed disclosure for any sample distribution **before** sharing, including a public commit. A fictional-use label is not release approval.
 
 ## Customer pack and author workbench
 
 Copy only `.github/skills/legacy-quest-formula/` into a clean eligible workspace. Its complete distributable is **four files**:
 
+```text
+📁 legacy-quest-formula/
+├── 📜 SKILL.md
+├── 📁 scripts/
+│   ├── 🧰 Test-QuestReadiness.ps1
+│   └── 🚩 Test-QuestFlag.ps1
+└── ⚖️ LICENSE
+```
+
 | File in the skill folder | Purpose |
 |---|---|
-| `SKILL.md` | Self-contained generation prompt, safeguards, output contract, twelve quests and the [HVE Core run contract](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-contract): run map, manifest, source anchors, frontend test ids and completion receipt. |
-| `scripts/Test-QuestReadiness.ps1` | Deterministic local structural check, including the run manifest, anchors and test ids; `-Quest N` checks one quest's completion receipt. Copied unchanged into the new output. |
-| `scripts/Test-QuestFlag.ps1` | Deterministic discovery check, copied unchanged into the new output. |
-| `LICENSE` | MIT notice copied with the checkers. |
+| 📜 `SKILL.md` | Self-contained generation prompt, safeguards, output contract, twelve quests and the [HVE Core run contract](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-contract): run map, manifest, source anchors, frontend test ids and completion receipt. |
+| 🧰 `scripts/Test-QuestReadiness.ps1` | Deterministic local structural check, including the run manifest, anchors and test ids; `-Quest N` checks one quest's completion receipt. Copied unchanged into the new output. |
+| 🚩 `scripts/Test-QuestFlag.ps1` | Deterministic discovery check, copied unchanged into the new output. |
+| ⚖️ `LICENSE` | MIT notice copied with the checkers. |
 
 The scripts avoid generating different validation rules for every customer; there is no reference app or sample data to install. The generated repository will have its own app, docs, quests and local checks, created in the separate destination. Those output files are not part of the distributed pack.
 
@@ -81,14 +144,15 @@ Everything outside the skill folder is repository metadata, documentation or the
 
 | Path | Needs | Does not need |
 |---|---|---|
-| Instruction-only workshop | This README and the skill text. | A model, sign-in, installation or sample data. |
-| Generate an output | The four-file pack in a fresh eligible Copilot Chat workspace and the run confirmation. | This repository's npm manifest, tests or evaluation results. |
-| Open the generated frontend | A local browser. | A backend, container, network or npm installation. |
-| Validate the generated output (Checkpoint 4) | PowerShell 7, Node.js 22.14+ with npm for the output's own locked `@microsoft/vally-cli` 0.20.0, and a trusted local browser or eligible human for offline interaction and capture. | This repository's workbench. |
-| Author workbench ([maintainer checks](#maintainer-checks)) | Node.js 22.14+, npm, PowerShell 7 and this checkout's locked devDependencies. | A model run or a generated output; tests use synthetic local fixtures. |
-| Native HVE Core quest practice | A separate [HVE Core installation](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) on an eligible path. | The author workbench. |
+| 📖 Instruction-only workshop | This README and the skill text. | A model, sign-in, installation or sample data. |
+| 💾 Generate an output | The four-file pack in a fresh eligible Copilot Chat workspace and the run confirmation. | This repository's npm manifest, tests or evaluation results. |
+| 🌐 Open the generated frontend | A local browser. | A backend, container, network or npm installation. |
+| ✅ Validate the generated output (Checkpoint 4) | PowerShell 7, Node.js 22.14+ with npm for the output's own locked `@microsoft/vally-cli` 0.20.0, and a trusted local browser or eligible human for offline interaction and capture. | This repository's workbench. |
+| 🔧 Author workbench ([maintainer checks](#maintainer-checks)) | Node.js 22.14+, npm, PowerShell 7 and this checkout's locked devDependencies. | A model run or a generated output; tests use synthetic local fixtures. |
+| 🧭 Native HVE Core quest practice | A separate [HVE Core installation](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) on an eligible path. | The author workbench. |
 
-Restoring locked packages may need access to a package registry or a local mirror, depending on your environment. A missing tool, package or browser leaves the affected check `not-run` or unavailable and the output incomplete; it is never reported as Pass.
+> [!NOTE]
+> Restoring locked packages may need access to a package registry or a local mirror, depending on your environment. A missing tool, package or browser leaves the affected check `not-run` or unavailable and the output incomplete; it is never reported as Pass.
 
 ## Maintainer checks
 
@@ -131,4 +195,8 @@ npm run test:generated
 
 Record the full head SHA and clean status, the tool versions, `@microsoft/vally-cli` and `playwright-core` versions from the lockfile, and pass, fail, skip and unavailable counts for each command, including the optional browser test that `npm run test:generated` skips unless `HVE_QUEST_TEST_CHROMIUM` names a trusted local Chromium. When an output was evaluated, add the composition [pack identity](evals/generated-playground/README.md#pack-identity-receipt). A skipped or unavailable check is not a pass, and any source change makes an earlier receipt describe only its own head.
 
-The [MIT license](LICENSE) covers this software. Earlier versions credited 98.css (MIT) and FontStruction fonts by lou (CC BY-SA 3.0); those assets are not included in this instruction tree. Retain applicable third-party notices in any output that uses the corresponding components.
+The [MIT license](LICENSE) covers this software. Earlier versions credited 98.css (MIT) and FontStruction fonts by lou (CC BY-SA 3.0); those assets are not included in this instruction tree. Retain applicable third-party notices in any output that uses the corresponding components. The Flight 95 title card is original artwork drawn for this repository.
+
+---
+
+<p align="center"><sub>💾 It is now safe to close this README.</sub></p>
