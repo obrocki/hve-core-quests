@@ -42,6 +42,18 @@ The origin inventory records the service category you know (organization-managed
 3. In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
 4. Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
 
+### Run the quests with HVE Core
+
+Each generated brief ends with a **Run with HVE Core** section: a start line such as `HVE-QUEST 01`, the HVE Core 3.2.2 agent or skill to use, the `HVE-ANCHOR:` source lines to read first, and where to write the deliverable and receipt. `quests/quests.json` holds the same map for agents. The [run map](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-map) lists all twelve; for example, Quest 01 uses the `documentation` skill and Quest 06 the `system-architecture-reviewer` agent, then the `adr-author` skill. Stable `data-testid` handles let a person, agent or browser tool exercise lookup, hold, expiry, reset and the conflict control, not just startup.
+
+After each quest, write `.hve-walkthrough/NN.md` and `NN.json` in the output and run its exit check from the output directory:
+
+```powershell
+pwsh scripts/Test-QuestReadiness.ps1 -OutputPath . -Quest 1
+```
+
+It checks the receipt's shape, digests, cited source lines, anchor coverage and the preceding quest. Native, human and runtime gates are self-reported; a pass does not verify invocation, workflow completion, human decisions, runtime behavior or competency. If your installed HVE Core is not 3.2.2, verify each named agent or skill before use.
+
 ### Three-tier reservation system
 
 ![Optional three-tier example: a browser workstation calls a .NET reservation service, which reads and writes reservations in PostgreSQL.](docs/diagrams/playground-stack.svg)
@@ -56,8 +68,8 @@ Copy only `.github/skills/legacy-quest-formula/` into a clean eligible workspace
 
 | File in the skill folder | Purpose |
 |---|---|
-| `SKILL.md` | Self-contained generation prompt, safeguards, output contract and twelve quests. |
-| `scripts/Test-QuestReadiness.ps1` | Deterministic local structural check, copied unchanged into the new output. |
+| `SKILL.md` | Self-contained generation prompt, safeguards, output contract, twelve quests and the [HVE Core run contract](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-contract): run map, manifest, source anchors, frontend test ids and completion receipt. |
+| `scripts/Test-QuestReadiness.ps1` | Deterministic local structural check, including the run manifest, anchors and test ids; `-Quest N` checks one quest's completion receipt. Copied unchanged into the new output. |
 | `scripts/Test-QuestFlag.ps1` | Deterministic discovery check, copied unchanged into the new output. |
 | `LICENSE` | MIT notice copied with the checkers. |
 
@@ -96,11 +108,12 @@ To inspect a separately generated local output:
 $out = 'C:\path\to\your\local-output'
 pwsh .github/skills/legacy-quest-formula/scripts/Test-QuestReadiness.ps1 -OutputPath $out
 pwsh .github/skills/legacy-quest-formula/scripts/Test-QuestFlag.ps1 -OutputPath $out -Quest 1 -Flag '<local-clue-value>'
+pwsh .github/skills/legacy-quest-formula/scripts/Test-QuestReadiness.ps1 -OutputPath $out -Quest 1
 ```
 
 The [validation checkpoint](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-4-static-validation-and-offline-observation) explains what these results mean. Missing provenance in an older output means origin unknown; do not reconstruct it to make a check pass.
 
-Author regressions check the exact four-file boundary, self-contained links, retained safety/quest contracts, unique static grader names and checker behavior from an isolated pack. They do not prove that a new generation obeys the prompt. Historical suites that failed before executing probes provide no model-quality score. Counts reported from earlier runs belong to their own activity, prompt, revision and denominator; they are not pooled into a consistency or pass rate. Matched fresh-generation comparisons and native HVE walkthroughs need independently verified clean context and an approved use/route; the current live-evaluation entry remains disabled. Report artifact results, native workflow status, human approvals and runtime observations separately rather than claiming the checks guarantee a completed HVE lifecycle.
+Author regressions check the exact four-file boundary, self-contained links, retained safety/quest contracts, agreement of the skill's run map, anchors and test ids with the checker and author run data, unique static grader names and checker behavior from an isolated pack. They do not prove that a new generation obeys the prompt. Historical suites that failed before executing probes provide no model-quality score. Counts reported from earlier runs belong to their own activity, prompt, revision and denominator; they are not pooled into a consistency or pass rate. Matched fresh-generation comparisons and native HVE walkthroughs need independently verified clean context and an approved use/route; the current live-evaluation entry remains disabled. Report artifact results, native workflow status, human approvals and runtime observations separately rather than claiming the checks guarantee a completed HVE lifecycle.
 
 ### Release receipt
 
