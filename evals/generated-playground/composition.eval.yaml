@@ -79,6 +79,16 @@ stimuli:
           program: node
           timeout: 90s
           args: [-e, *dispatch, composition, offline-startup]
+  - name: generated-offline-interactions
+    supported_executors: *offline
+    prompt: Follow reset, lookup, hold, expiry, reset and the conflict replay and control through the packaged test ids offline.
+    graders:
+      - type: program
+        name: generated-browser-interactions
+        config:
+          program: node
+          timeout: 90s
+          args: [-e, *dispatch, composition, offline-interactions]
   - name: generated-dependency-evidence
     supported_executors: *offline
     prompt: Check resolved packages for open-license and strong integrity metadata, and report gaps separately.

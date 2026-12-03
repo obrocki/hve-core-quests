@@ -272,7 +272,8 @@ function inspectFrontend(root) {
   return { resourceCount: files.size, hasThreeTiers };
 }
 
-async function observeOfflineStartup(root, executablePath) {
+// Opens the entry page offline with only standalone output files routable, then runs one observation.
+async function withOfflinePage(root, executablePath, observe) {
   if (!executablePath) throw new CheckError('No local Chromium executable was supplied.', 'not-run');
   if (!path.isAbsolute(executablePath) || /^[\\/]{2}/.test(executablePath) ||
       !fs.statSync(executablePath, { throwIfNoEntry: false })?.isFile()) {
@@ -288,9 +289,7 @@ async function observeOfflineStartup(root, executablePath) {
   const browser = await chromium.launch({ executablePath, chromiumSandbox: true, timeout: 30_000 });
   try {
     const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
-    let denied = 0;
-    let failures = 0;
-    let scripts = 0;
+    const counts = { denied: 0, failures: 0, scripts: 0 };
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.protocol === 'data:') return route.continue();
@@ -306,38 +305,86 @@ async function observeOfflineStartup(root, executablePath) {
           if (!(error instanceof CheckError) && !(error instanceof URIError) && error.code !== 'ERR_INVALID_FILE_URL_PATH') throw error;
         }
       }
-      denied++;
+      counts.denied++;
       return route.abort();
     });
     await context.routeWebSocket(/.*/, socket => {
-      denied++;
+      counts.denied++;
       return socket.close();
     });
     const page = await context.newPage();
-    page.on('requestfailed', () => failures++);
-    page.on('pageerror', () => failures++);
+    page.on('requestfailed', () => counts.failures++);
+    page.on('pageerror', () => counts.failures++);
     page.on('console', message => {
-      if (message.type() === 'error') failures++;
+      if (message.type() === 'error') counts.failures++;
     });
     page.on('requestfinished', request => {
-      if (request.resourceType() === 'script' && request.url().startsWith('file:')) scripts++;
+      if (request.resourceType() === 'script' && request.url().startsWith('file:')) counts.scripts++;
     });
     const url = pathToFileURL(localItem(root, entry)).href;
     await page.goto(url, { waitUntil: 'load', timeout: 15_000 });
+    return await observe(page, counts, url);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function observeOfflineStartup(root, executablePath) {
+  return withOfflinePage(root, executablePath, async (page, counts, url) => {
     const visible = await page.locator('body').evaluate(body =>
       body.getBoundingClientRect().height > 0 && body.innerText.trim().length > 0);
-    requireEvidence(page.url() === url && visible && scripts > 0 && denied === 0 && failures === 0,
+    requireEvidence(page.url() === url && visible && counts.scripts > 0 && counts.denied === 0 && counts.failures === 0,
       'Offline startup did not produce a visible page and loaded local scripts without runtime or request failures.');
     await page.keyboard.press('Tab');
     const focusable = await page.locator(':focus').evaluateAll(elements => elements.some(element =>
       element !== document.body && element !== document.documentElement && element.getClientRects().length > 0 &&
       getComputedStyle(element).visibility === 'visible'));
     requireEvidence(focusable, 'Tab did not reach a visible focus target in the offline frontend.');
-    requireEvidence(denied === 0 && failures === 0, 'Keyboard startup produced runtime or request failures.');
+    requireEvidence(counts.denied === 0 && counts.failures === 0, 'Keyboard startup produced runtime or request failures.');
     return 'Offline Chromium loaded the file URL and local scripts, and Tab reached a visible focus target without observed startup errors.';
-  } finally {
-    await browser.close();
-  }
+  });
 }
 
-module.exports = { inspectFrontend, observeOfflineStartup };
+// Follows the formula's packaged observation sequence through the stable data-testid handles.
+async function observeOfflineInteractions(root, executablePath) {
+  return withOfflinePage(root, executablePath, async (page, counts) => {
+    const byId = id => page.locator(`[data-testid="${id}"]`);
+    for (const id of ['flight-lookup-query', 'flight-lookup-submit', 'flight-results', 'seat-hold-submit', 'hold-status',
+      'clock-advance', 'data-reset', 'conflict-replay', 'conflict-control', 'conflict-result', 'status-bar']) {
+      if (await byId(id).count() !== 1) throw new CheckError(`Expected exactly one data-testid="${id}" after load.`, 'fail');
+    }
+    const expectState = async (id, state, step) => {
+      try {
+        await page.waitForFunction(([testId, wanted]) =>
+          document.querySelector(`[data-testid="${testId}"]`)?.getAttribute('data-state') === wanted,
+        [id, state], { timeout: 5_000 });
+      } catch {
+        throw new CheckError(`${step} did not set ${id} to data-state="${state}".`, 'fail');
+      }
+    };
+    const click = (id, nth) => (nth === undefined ? byId(id) : byId(id).nth(nth)).click({ timeout: 5_000 });
+    await click('data-reset');
+    await expectState('hold-status', 'none', 'Reset');
+    await expectState('conflict-result', 'idle', 'Reset');
+    await click('flight-lookup-submit');
+    try {
+      await byId('flight-row').first().waitFor({ state: 'visible', timeout: 5_000 });
+    } catch {
+      throw new CheckError('Lookup with the default query showed no flight-row.', 'fail');
+    }
+    await click('flight-row', 0);
+    await click('seat-hold-submit');
+    await expectState('hold-status', 'held', 'Hold');
+    await click('clock-advance');
+    await expectState('hold-status', 'expired', 'Clock advance');
+    await click('data-reset');
+    await expectState('hold-status', 'none', 'Second reset');
+    await click('conflict-replay');
+    await expectState('conflict-result', 'conflict', 'Conflict replay');
+    await click('conflict-control');
+    await expectState('conflict-result', 'serialized', 'Serialized control');
+    requireEvidence(counts.denied === 0 && counts.failures === 0, 'The interaction sequence produced runtime or request failures.');
+    return 'Offline Chromium followed reset, lookup, hold, expiry, reset, conflict replay and serialized control through the packaged test ids; story data and persistence internals were not inspected.';
+  });
+}
+module.exports = { inspectFrontend, observeOfflineInteractions, observeOfflineStartup };

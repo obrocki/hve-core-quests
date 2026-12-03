@@ -1,5 +1,6 @@
 param(
-  [Parameter(Mandatory)][string]$OutputPath
+  [Parameter(Mandatory)][string]$OutputPath,
+  [ValidateRange(1, 12)][int]$Quest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -160,6 +161,7 @@ foreach ($file in $required) {
 Test-ReadmeLinks (Get-OutputItem 'README.md')
 $questDirectories = @(Get-ChildItem -LiteralPath (Join-Path $rootFull 'quests') -Directory | Where-Object { $_.Name -match '^\d{2}-' })
 if ($questDirectories.Count -ne 12) { throw 'Expected twelve generated quest directories.' }
+$questDirectoryNames = @{}
 foreach ($number in 1..12) {
   $prefix = '{0:D2}-' -f $number
   $matchingQuestDirectories = @($questDirectories | Where-Object { $_.Name.StartsWith($prefix, [StringComparison]::Ordinal) })
@@ -169,6 +171,7 @@ foreach ($number in 1..12) {
     throw "Expected one quest $($number.ToString('D2')) directory with a README."
   }
   Test-ReadmeLinks $brief
+  $questDirectoryNames[$number] = $matchingQuestDirectories[0].Name
 }
 
 $hashLines = [IO.File]::ReadAllLines((Get-OutputItem 'quests/flags.sha256').FullName)
@@ -192,14 +195,15 @@ try {
   $questsWithClues = [Collections.Generic.HashSet[int]]::new()
   $markers = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
   foreach ($clue in $clues.EnumerateArray()) {
-    $quest = 0
+    $clueQuest = 0
     if (-not (Test-Fields $clue @('quest', 'file', 'marker')) -or $clue.GetProperty('quest').ValueKind -ne 'Number' -or
-        -not $clue.GetProperty('quest').TryGetInt32([ref]$quest) -or $quest -notin 1..12 -or -not $questsWithClues.Add($quest) -or
+        -not $clue.GetProperty('quest').TryGetInt32([ref]$clueQuest) -or $clueQuest -notin 1..12 -or -not $questsWithClues.Add($clueQuest) -or
         $clue.GetProperty('file').ValueKind -ne 'String' -or $clue.GetProperty('marker').ValueKind -ne 'String') {
       throw 'Expected a unique integer quest number, source path and marker.'
     }
     $marker = $clue.GetProperty('marker').GetString()
-    if (-not $marker.Trim() -or $marker -cne $marker.Trim() -or $marker -match '[:\r\n]' -or -not $markers.Add($marker)) {
+    if (-not $marker.Trim() -or $marker -cne $marker.Trim() -or $marker -match '[:\r\n]' -or $marker -imatch '\AHVE-(?:ANCHOR|QUEST)\z' -or
+        -not $markers.Add($marker)) {
       throw 'Expected a unique nonblank clue marker.'
     }
     $source = Get-OutputItem ($clue.GetProperty('file').GetString())
@@ -221,9 +225,9 @@ try {
       $flag = [regex]::Match($line.Substring($start.Length), '\A (?<value>[a-z0-9]+(?:-[a-z0-9]+)*)[ \t]*' + $end + '[ \t]*\z')
       if ($flag.Success) { $value = $flag.Groups['value'].Value }
     }
-    if ($count -ne 1 -or -not $value) { throw "Expected one correctly formatted clue marker line for quest $quest." }
+    if ($count -ne 1 -or -not $value) { throw "Expected one correctly formatted clue marker line for quest $clueQuest." }
     $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($value))).ToLowerInvariant()
-    if ($hash -cne $hashes[('{0:D2}' -f $quest)]) { throw "Flag hash mismatch for quest $quest." }
+    if ($hash -cne $hashes[('{0:D2}' -f $clueQuest)]) { throw "Flag hash mismatch for quest $clueQuest." }
   }
 } finally {
   $clueDocument.Dispose()
@@ -275,4 +279,297 @@ foreach ($stimulus in $stimuli) {
 }
 
 $categoryNote = if ($unobservedCategories) { " Model channel category unobserved in $unobservedCategories artifact declaration(s)." } else { '' }
-Write-Output "Structural readiness passed: local provenance fields, required files and links, twelve briefs, clue markers/hashes and twelve Vally stimuli with named typed graders.$categoryNote Distribution: not-cleared. This does not verify origin, authorize release, test frontend behavior or establish learner competency."
+
+# The packaged HVE Core run map. SKILL.md documents the same values; quests/quests.json must match them exactly.
+$hveCoreVersion = '3.2.2'
+$runMap = @(
+  @{ hve = @('skill:documentation'); conditional = @(); anchors = @('ui-entry', 'optional-topology')
+     outcomes = @('launch', 'offline-boundary', 'verified-behavior') },
+  @{ hve = @('skill:rpi-research'); conditional = @(); anchors = @('ui-lookup', 'logic-lookup', 'data-store', 'ui-hold', 'logic-hold')
+     outcomes = @('presentation', 'application', 'data', 'unknowns') },
+  @{ hve = @('agent:dt-coach', 'skill:ux-artifacts'); conditional = @(); anchors = @('persona-cards', 'system-notes')
+     outcomes = @('roles', 'journey', 'inclusion', 'unvalidated') },
+  @{ hve = @('agent:brd-builder', 'agent:prd-builder'); conditional = @(); anchors = @('system-notes', 'backlog')
+     outcomes = @('measure', 'scope', 'failure', 'first-slice') },
+  @{ hve = @('skill:functional-planner'); conditional = @(); anchors = @('backlog')
+     outcomes = @('priority', 'dependencies', 'acceptance', 'tracker-gate') },
+  @{ hve = @('agent:system-architecture-reviewer', 'skill:adr-author'); conditional = @()
+     anchors = @('legacy-specimens', 'optional-topology', 'data-store'); outcomes = @('alternatives', 'decision', 'runtime-boundary') },
+  @{ hve = @('skill:root-cause-analysis'); conditional = @(); anchors = @('conflict-replay', 'conflict-control', 'logic-expiry')
+     outcomes = @('reproduction', 'control', 'causal-limit') },
+  @{ hve = @('skill:security-planning'); conditional = @(); anchors = @('trust-boundary', 'data-store')
+     outcomes = @('assets', 'trust-boundary', 'proposed-controls', 'approval-gate') },
+  @{ hve = @('agent:sssc-planner'); conditional = @(); anchors = @('dependency-notes')
+     outcomes = @('inventory', 'licenses', 'build-evidence', 'limits') },
+  @{ hve = @('skill:accessibility', 'agent:privacy-planner'); conditional = @(); anchors = @('ui-status', 'ui-hold', 'data-store')
+     outcomes = @('keyboard', 'status', 'data-flow', 'safeguards', 'unperformed') },
+  @{ hve = @('agent:rai-planner'); conditional = @('agent:experiment-designer'); anchors = @('feature-claims')
+     outcomes = @('feature-assessment', 'decision', 'reconsideration') },
+  @{ hve = @('skill:rpi-research', 'skill:rpi-plan', 'skill:rpi-implement', 'skill:rpi-review'); conditional = @()
+     anchors = @('tests-focused', 'logic-hold', 'conflict-control'); outcomes = @('small-slice', 'regression', 'review', 'report') }
+)
+$anchorIds = @('ui-entry', 'ui-lookup', 'ui-hold', 'ui-status', 'logic-lookup', 'logic-hold', 'logic-expiry', 'data-store',
+  'conflict-replay', 'conflict-control', 'tests-focused', 'legacy-specimens', 'optional-topology', 'trust-boundary',
+  'feature-claims', 'dependency-notes', 'system-notes', 'persona-cards', 'backlog')
+$testIds = @('flight-lookup-query', 'flight-lookup-submit', 'flight-results', 'flight-row', 'seat-hold-submit', 'hold-status',
+  'clock-advance', 'data-reset', 'conflict-replay', 'conflict-control', 'conflict-result', 'status-bar')
+
+function Get-Strings($Element) {
+  if ($Element.ValueKind -ne 'Array') { return $null }
+  $values = [Collections.Generic.List[string]]::new()
+  foreach ($item in $Element.EnumerateArray()) {
+    if ($item.ValueKind -ne 'String') { return $null }
+    $values.Add($item.GetString())
+  }
+  return , $values.ToArray()
+}
+
+function Test-SameStrings($Element, [string[]]$Expected) {
+  $actual = Get-Strings $Element
+  if ($actual -isnot [string[]] -or $actual.Count -ne $Expected.Count) { return $false }
+  for ($i = 0; $i -lt $Expected.Count; $i++) { if ($actual[$i] -cne $Expected[$i]) { return $false } }
+  return $true
+}
+
+$manifestItem = Get-OutputItem 'quests/quests.json'
+if ($manifestItem -isnot [IO.FileInfo]) { throw 'Missing or unsafe quest run manifest: quests/quests.json' }
+try {
+  $manifestDocument = [Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($manifestItem.FullName))
+} catch [Text.Json.JsonException] {
+  throw 'Malformed quest run manifest.'
+}
+$anchorFiles = @{}
+try {
+  $manifest = $manifestDocument.RootElement
+  if (-not (Test-Fields $manifest @('schemaVersion', 'hveCore', 'anchors', 'quests')) -or
+      $manifest.GetProperty('schemaVersion').GetRawText() -cne '1' -or -not (Test-StringField $manifest 'hveCore' $hveCoreVersion)) {
+    throw "Expected a version 1 quest run manifest for HVE Core $hveCoreVersion."
+  }
+  $anchorEntries = $manifest.GetProperty('anchors')
+  if ($anchorEntries.ValueKind -ne 'Array' -or $anchorEntries.GetArrayLength() -ne $anchorIds.Count) {
+    throw "Expected one manifest entry for each packaged anchor: $($anchorIds -join ', ')."
+  }
+  foreach ($entry in $anchorEntries.EnumerateArray()) {
+    if (-not (Test-Fields $entry @('id', 'file')) -or -not (Test-StringField $entry 'id' $anchorIds) -or
+        $entry.GetProperty('file').ValueKind -ne 'String' -or $anchorFiles.ContainsKey($entry.GetProperty('id').GetString())) {
+      throw 'Expected each packaged anchor id once, with a source file.'
+    }
+    $id = $entry.GetProperty('id').GetString()
+    $file = $entry.GetProperty('file').GetString()
+    if ($file -cnotmatch '\A[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\z' -or $file -imatch '\.json\z' -or
+        $file -imatch '\A(?:quests|scripts|evals|docs/images|\.hve-walkthrough|\.copilot-tracking|\.git)(?:/|\z)' -or
+        $file -imatch '(?:\A|/)node_modules(?:/|\z)' -or (Get-OutputItem $file) -isnot [IO.FileInfo]) {
+      throw "Anchor $id must name an existing output source file outside quests, scripts, evals, captures and quest evidence."
+    }
+    $anchorFiles[$id] = $file
+  }
+  $ui = @('ui-entry', 'ui-lookup', 'ui-hold', 'ui-status' | ForEach-Object { $anchorFiles[$_] })
+  $logic = @('logic-lookup', 'logic-hold', 'logic-expiry' | ForEach-Object { $anchorFiles[$_] })
+  if ($anchorFiles['ui-entry'] -cne 'app/web/index.html' -or @($ui | Where-Object { -not $_.StartsWith('app/web/', [StringComparison]::Ordinal) }).Count -or
+      @($logic | Where-Object { $_ -in $ui }).Count -or $anchorFiles['data-store'] -in ($ui + $logic)) {
+    throw 'Anchors must keep the layers apart: ui-* under app/web (ui-entry in app/web/index.html), logic-* in other files and data-store in its own file.'
+  }
+
+  $anchorLine = [regex]::new('\A[ \t]*(?:(?<comment><!--|/\*|//|--|#|;|'')[ \t]*)?HVE-ANCHOR:',
+    [Text.RegularExpressions.RegexOptions]'IgnoreCase,CultureInvariant')
+  foreach ($file in @($anchorFiles.Values | Sort-Object -Unique)) {
+    $found = @{}
+    foreach ($line in [IO.File]::ReadLines((Get-OutputItem $file).FullName)) {
+      $start = $anchorLine.Match($line)
+      if (-not $start.Success) { continue }
+      $end = switch ($start.Groups['comment'].Value) {
+        '<!--' { '-->' }
+        '/*' { '\*/' }
+        default { '' }
+      }
+      $anchor = [regex]::Match($line.Substring($start.Length), '\A (?<id>[a-z0-9]+(?:-[a-z0-9]+)*)[ \t]*' + $end + '[ \t]*\z')
+      if (-not $start.Value.EndsWith('HVE-ANCHOR:', [StringComparison]::Ordinal) -or -not $anchor.Success) {
+        throw "Malformed HVE-ANCHOR line in $file."
+      }
+      $found[$anchor.Groups['id'].Value] = 1 + [int]$found[$anchor.Groups['id'].Value]
+    }
+    foreach ($id in @($anchorFiles.Keys | Where-Object { $anchorFiles[$_] -ceq $file })) {
+      if ($found[$id] -ne 1) { throw "Expected exactly one standalone HVE-ANCHOR: $id line in $file." }
+    }
+  }
+
+  $questEntries = $manifest.GetProperty('quests')
+  if ($questEntries.ValueKind -ne 'Array' -or $questEntries.GetArrayLength() -ne 12) { throw 'Expected twelve quest run manifest entries.' }
+  $index = 0
+  foreach ($entry in $questEntries.EnumerateArray()) {
+    $index++
+    $id = '{0:D2}' -f $index
+    $expected = $runMap[$index - 1]
+    $number = 0
+    if (-not (Test-Fields $entry @('quest', 'directory', 'start', 'hve', 'conditional', 'anchors', 'artifact', 'receipt', 'outcomes')) -or
+        $entry.GetProperty('quest').ValueKind -ne 'Number' -or -not $entry.GetProperty('quest').TryGetInt32([ref]$number) -or
+        $number -ne $index -or -not (Test-StringField $entry 'directory' "quests/$($questDirectoryNames[$index])") -or
+        -not (Test-StringField $entry 'start' "HVE-QUEST $id") -or
+        -not (Test-StringField $entry 'artifact' ".hve-walkthrough/$id.md") -or
+        -not (Test-StringField $entry 'receipt' ".hve-walkthrough/$id.json") -or
+        -not (Test-SameStrings $entry.GetProperty('hve') $expected.hve) -or
+        -not (Test-SameStrings $entry.GetProperty('conditional') $expected.conditional) -or
+        -not (Test-SameStrings $entry.GetProperty('anchors') $expected.anchors) -or
+        -not (Test-SameStrings $entry.GetProperty('outcomes') $expected.outcomes)) {
+      throw "Quest $id in quests/quests.json does not match the packaged HVE Core run map."
+    }
+    $briefText = [IO.File]::ReadAllText((Get-OutputItem "quests/$($questDirectoryNames[$index])/README.md").FullName)
+    if ($briefText -cnotmatch "(?m)^[ \t]*HVE-QUEST $id[ \t]*\r?$") { throw "Quest $id brief must show the start line HVE-QUEST $id." }
+    foreach ($anchor in $expected.anchors) {
+      if (-not $briefText.Contains("``$anchor``")) { throw "Quest $id brief must name its anchor ``$anchor``." }
+    }
+  }
+} finally {
+  $manifestDocument.Dispose()
+}
+
+$webTexts = @(Get-ChildItem -LiteralPath (Get-OutputItem 'app/web').FullName -Recurse -File -Include '*.html', '*.htm', '*.js', '*.mjs' |
+  Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } |
+  ForEach-Object { [IO.File]::ReadAllText($_.FullName) } | Where-Object { $_ -match 'testid' })
+foreach ($testId in $testIds) {
+  $pattern = '(["''`])' + [regex]::Escape($testId) + '\1'
+  if (-not @($webTexts | Where-Object { $_ -cmatch $pattern }).Count) { throw "Missing frontend test id: $testId" }
+}
+
+Write-Output "Structural readiness passed: local provenance fields, required files and links, twelve briefs, clue markers/hashes, the HVE Core $hveCoreVersion run manifest, source anchors, frontend test ids and twelve Vally stimuli with named typed graders.$categoryNote Distribution: not-cleared. This does not verify origin, authorize release, test frontend behavior or establish learner competency."
+if (-not $PSBoundParameters.ContainsKey('Quest')) { return }
+
+# Completion receipt mode: the receipt shape the run map asks each quest to leave in .hve-walkthrough.
+$id = '{0:D2}' -f $Quest
+$expected = $runMap[$Quest - 1]
+
+function Get-Property($Element, [string]$Name) {
+  if ($Element.ValueKind -ne 'Object') { return $null }
+  foreach ($property in $Element.EnumerateObject()) { if ($property.Name -ceq $Name) { return $property.Value } }
+  return $null
+}
+
+function Get-FileSha256([string]$RelativePath) {
+  $item = Get-OutputItem $RelativePath
+  if ($item -isnot [IO.FileInfo]) { return $null }
+  [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($item.FullName))).ToLowerInvariant()
+}
+
+function Test-Digest([string]$RelativePath, $Digest) {
+  $null -ne $Digest -and $Digest.ValueKind -eq 'String' -and $Digest.GetString() -cmatch '\A[a-f0-9]{64}\z' -and
+    (Get-FileSha256 $RelativePath) -ceq $Digest.GetString()
+}
+
+function Test-Substantive([string]$Text) {
+  @(($Text ?? '').Trim() -split '\s+' | Where-Object { $_ }).Count -ge 3
+}
+
+function Read-Receipt([int]$Number) {
+  $file = Get-OutputItem ('.hve-walkthrough/{0:D2}.json' -f $Number)
+  if ($file -isnot [IO.FileInfo]) { throw ('Missing quest {0:D2} completion receipt .hve-walkthrough/{0:D2}.json.' -f $Number) }
+  try {
+    $document = [Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($file.FullName))
+  } catch [Text.Json.JsonException] {
+    throw ('Malformed quest {0:D2} completion receipt.' -f $Number)
+  }
+  try { $element = $document.RootElement.Clone() } finally { $document.Dispose() }
+  $previous = if ($Number -eq 1) { 'null' } else { [string]($Number - 1) }
+  if ((Get-Property $element 'schemaVersion')?.GetRawText() -cne '1' -or (Get-Property $element 'quest')?.GetRawText() -cne [string]$Number -or
+      (Get-Property $element 'previousQuest')?.GetRawText() -cne $previous) {
+    throw ('Quest {0:D2} receipt is unversioned or does not declare the prescribed quest and prerequisite.' -f $Number)
+  }
+  return $element
+}
+
+$receipt = Read-Receipt $Quest
+$gates = Get-Property $receipt 'gates'
+if ($null -eq $gates -or -not (Test-Fields $gates @('native', 'human', 'runtime'))) { throw "Quest $id receipt needs separate native, human and runtime gates." }
+$reported = [ordered]@{}
+foreach ($kind in 'native', 'human', 'runtime') {
+  $gate = $gates.GetProperty($kind)
+  $refs = Get-Property $gate 'references'
+  if (-not (Test-Fields $gate @('status', 'references')) -or -not (Test-StringField $gate 'status' @('not-run', 'blocked', 'partial', 'reported')) -or
+      $refs.ValueKind -ne 'Array' -or ($gate.GetProperty('status').GetString() -in 'reported', 'partial' -and $refs.GetArrayLength() -lt 1)) {
+    throw "Quest $id $kind gate is malformed or reports an observation without a local reference."
+  }
+  foreach ($reference in $refs.EnumerateArray()) {
+    if (-not (Test-Fields $reference @('path', 'sha256')) -or $reference.GetProperty('path').ValueKind -ne 'String' -or
+        $reference.GetProperty('path').GetString() -imatch '\A\.hve-walkthrough/\d\d\.(?:md|json)\z' -or
+        -not (Test-Digest $reference.GetProperty('path').GetString() $reference.GetProperty('sha256'))) {
+      throw "Quest $id $kind gate needs local evidence other than a deliverable or receipt, with a current SHA-256."
+    }
+  }
+  $reported[$kind] = $gate.GetProperty('status').GetString()
+}
+$artifactState = Get-Property $receipt 'artifact'
+if ($artifactState -and $artifactState.ValueKind -eq 'String' -and $artifactState.GetString() -ceq 'blocked') {
+  throw "Quest $id authorship was reported blocked; completion is not established."
+}
+$outcomes = Get-Property $receipt 'outcomes'
+$limits = Get-Property $receipt 'limits'
+if (-not $artifactState -or $artifactState.ValueKind -ne 'String' -or $artifactState.GetString() -cne 'ready' -or
+    $null -eq $outcomes -or -not (Test-Fields $outcomes $expected.outcomes) -or $null -eq $limits -or $limits.ValueKind -ne 'Array' -or
+    -not @($limits.EnumerateArray() | Where-Object { $_.ValueKind -eq 'String' -and (Test-Substantive $_.GetString()) }).Count) {
+  throw "Quest $id receipt needs artifact ready, limits and exactly these outcomes: $($expected.outcomes -join ', ')."
+}
+$deliverable = Get-OutputItem ".hve-walkthrough/$id.md"
+if ($deliverable -isnot [IO.FileInfo] -or -not (Test-Substantive ([IO.File]::ReadAllText($deliverable.FullName))) -or
+    -not (Test-Digest ".hve-walkthrough/$id.md" (Get-Property $receipt 'artifactSha256'))) {
+  throw "Quest $id deliverable .hve-walkthrough/$id.md is missing, empty or does not match artifactSha256."
+}
+if ($Quest -gt 1) {
+  $predecessor = Read-Receipt ($Quest - 1)
+  if ((Get-Property $predecessor 'artifact')?.GetRawText() -cne '"ready"' -or
+      -not (Test-Digest ('.hve-walkthrough/{0:D2}.md' -f ($Quest - 1)) (Get-Property $predecessor 'artifactSha256'))) {
+    throw "Quest $id needs the preceding quest's ready, unchanged deliverable."
+  }
+}
+$cited = @{}
+foreach ($outcome in $outcomes.EnumerateObject()) {
+  $sources = Get-Property $outcome.Value 'sources'
+  if (-not (Test-Fields $outcome.Value @('finding', 'sources')) -or $outcome.Value.GetProperty('finding').ValueKind -ne 'String' -or
+      -not (Test-Substantive $outcome.Value.GetProperty('finding').GetString()) -or $sources.ValueKind -ne 'Array' -or $sources.GetArrayLength() -lt 1) {
+    throw "Quest $id outcome $($outcome.Name) needs a finding and source locators."
+  }
+  $cited[$outcome.Name] = @(foreach ($source in $sources.EnumerateArray()) {
+    $line = 0
+    if (-not (Test-Fields $source @('path', 'line')) -or $source.GetProperty('path').ValueKind -ne 'String' -or
+        $source.GetProperty('path').GetString() -imatch '\A\.hve-walkthrough(?:/|\z)' -or $source.GetProperty('line').ValueKind -ne 'Number' -or
+        -not $source.GetProperty('line').TryGetInt32([ref]$line) -or $line -lt 1) {
+      throw "Quest $id outcome $($outcome.Name) cites itself or lacks a valid source line."
+    }
+    $file = Get-OutputItem $source.GetProperty('path').GetString()
+    $lines = @(if ($file -is [IO.FileInfo]) { [IO.File]::ReadAllLines($file.FullName) })
+    if ($line -gt $lines.Count -or -not $lines[$line - 1].Trim()) { throw "Quest $id outcome $($outcome.Name) cites a missing or blank local line." }
+    [IO.Path]::GetRelativePath($rootFull, $file.FullName).Replace('\', '/')
+  })
+}
+if ($Quest -eq 1 -and 'app/web/index.html' -notin $cited['launch']) { throw 'Quest 01 launch finding must cite app/web/index.html.' }
+if ($Quest -eq 2 -and -not @($cited['presentation'] | Where-Object { $ui = $_; @($cited['application'] | Where-Object {
+      $logic = $_; $logic -ne $ui -and @($cited['data'] | Where-Object { $_ -ne $logic -and $_ -ne $ui }).Count }).Count }).Count) {
+  throw 'Quest 02 must cite separate presentation, application and data sources.'
+}
+$anchorSources = @($expected.anchors | ForEach-Object { $anchorFiles[$_] })
+if (-not @($cited.Values | ForEach-Object { $_ } | Where-Object { $_ -in $anchorSources }).Count) {
+  throw "Quest $id outcomes must cite at least one of its anchor files: $(($anchorSources | Sort-Object -Unique) -join ', ')."
+}
+if ($Quest -in 7, 12) {
+  if ($reported.runtime -cne 'reported') { throw "Quest $id requires a reported runtime gate with local run evidence, not a planned demonstration." }
+  $runs = Get-Property $receipt 'runs'
+  function Test-Run($Run) {
+    $exit = 0
+    $command = Get-Property $Run 'command'
+    $code = Get-Property $Run 'exit'
+    $null -ne $command -and $command.ValueKind -eq 'String' -and $command.GetString().Trim() -and
+      $null -ne $code -and $code.ValueKind -eq 'Number' -and $code.TryGetInt32([ref]$exit) -and $exit -ge 0
+  }
+  if ($Quest -eq 7) {
+    if ($null -eq $runs -or -not (Test-Fields $runs @('conflict', 'control')) -or -not (Test-Run $runs.GetProperty('conflict')) -or
+        -not (Test-Run $runs.GetProperty('control')) -or (Get-Property $runs.GetProperty('conflict') 'detected')?.ValueKind -ne 'True' -or
+        (Get-Property $runs.GetProperty('control') 'detected')?.ValueKind -ne 'False') {
+      throw 'Quest 07 reproduction and control records do not discriminate the conflict.'
+    }
+  } elseif ($null -eq $runs -or -not (Test-Fields $runs @('red', 'green', 'regression')) -or
+      -not (Test-Run $runs.GetProperty('red')) -or -not (Test-Run $runs.GetProperty('green')) -or -not (Test-Run $runs.GetProperty('regression')) -or
+      $runs.GetProperty('red').GetProperty('exit').GetInt32() -eq 0 -or $runs.GetProperty('green').GetProperty('exit').GetInt32() -ne 0 -or
+      $runs.GetProperty('regression').GetProperty('exit').GetInt32() -ne 0 -or
+      $runs.GetProperty('red').GetProperty('command').GetString().Trim() -cne $runs.GetProperty('green').GetProperty('command').GetString().Trim()) {
+    throw 'Quest 12 needs a failing then passing run of one test command and a passing preserved check.'
+  }
+}
+Write-Output "Quest $id receipt shape passed for $($expected.hve -join ' then '). Self-reported gates: native=$($reported.native), human=$($reported.human), runtime=$($reported.runtime). This does not verify native invocation, workflow completion, human decisions, runtime behavior or learner competency."

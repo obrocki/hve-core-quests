@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { evaluationBlock } = require('../scripts/eval-preflight.cjs');
+const { applyRunContract } = require('./fixtures/run-contract.cjs');
 
 const repo = path.resolve(__dirname, '..');
 const helpers = path.join(repo, '.github', 'skills', 'legacy-quest-formula', 'scripts');
@@ -152,6 +153,29 @@ test('supported entry stays closed; the lint suite declares twelve cases with no
   assert.doesNotMatch(spec, /^\s*(?:agent_environment|files|src|dest):/m);
 });
 
+test('the packaged HVE Core run map, anchors and test ids match the author run contract', () => {
+  const { steps, anchorIds, questAnchors, testIds } = require('../evals/generated-playground/hve-steps.cjs');
+  const { outcomes } = require('../evals/generated-playground/behavior.cjs');
+  const ticks = cell => [...cell.matchAll(/`([^`]+)`/g)].map(match => match[1]);
+  const rows = [...prompt.matchAll(/^\| Q(\d{2}) \|(.*)\|$/gm)].map(([, id, rest]) => [id, rest.split('|').map(cell => cell.trim())]);
+  assert.deepEqual(rows.map(([id]) => id), numbers);
+  const checker = fs.readFileSync(path.join(helpers, 'Test-QuestReadiness.ps1'), 'utf8');
+  for (const [id, [start, targets, , anchors, , keys]] of rows) {
+    assert.deepEqual(ticks(start), [`HVE-QUEST ${id}`]);
+    const [required, conditional = ''] = targets.split('; conditional');
+    assert.deepEqual(ticks(required), steps[id].required, id);
+    assert.deepEqual(ticks(conditional), steps[id].conditional ?? [], id);
+    assert.deepEqual(ticks(anchors), questAnchors[id], id);
+    assert.deepEqual(ticks(keys), outcomes[id], id);
+    assert.ok(checker.includes(`hve = @(${steps[id].required.map(target => `'${target}'`).join(', ')})`), `${id} checker run map`);
+  }
+  for (const anchor of anchorIds) assert.match(prompt, new RegExp(`^\\| [^\\n]*\`${anchor}\``, 'm'), anchor);
+  for (const testId of testIds) {
+    assert.match(prompt, new RegExp(`^\\| [^\\n]*\`${testId}\``, 'm'), testId);
+    assert.ok(checker.includes(`'${testId}'`), testId);
+  }
+});
+
 test('repository and installed checker agree on a separate data-free scaffold', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'workshop-check-'));
   const out = path.join(temp, 'output');
@@ -219,6 +243,7 @@ test('repository and installed checker agree on a separate data-free scaffold', 
     write('quests/clues.json', JSON.stringify(clues));
     write('quests/flags.sha256', numbers.map(n =>
       `${n} ${createHash('sha256').update(`check-${Number(n)}`).digest('hex')}`).join('\n'));
+    applyRunContract(out);
     const validHashes = fs.readFileSync(path.join(out, 'quests', 'flags.sha256'), 'utf8');
     for (const [flag, rows, expected, verdict] of [
       ['check-1', validHashes, 0, /does not establish competency/],
@@ -342,6 +367,67 @@ test('repository and installed checker agree on a separate data-free scaffold', 
       ['missing quest stimulus', manifest, /one Vally stimulus for each/,
         { [suite]: questNamedGrader.replace('quest-12-', 'quest-11-') }]
     ]);
+
+    const runManifest = fs.readFileSync(path.join(out, 'quests', 'quests.json'), 'utf8');
+    const logicFile = 'app/logic/hve-logic.js';
+    const logic = fs.readFileSync(path.join(out, logicFile), 'utf8');
+    const uiFile = 'app/web/hve-ui.js';
+    const ui = fs.readFileSync(path.join(out, uiFile), 'utf8');
+    const brief = fs.readFileSync(path.join(out, clueFile), 'utf8');
+    const edited = JSON.parse(runManifest);
+    check([
+      ['run contract passes', manifest, null, { [suite]: originalSuite }, /HVE Core 3\.2\.2 run manifest, source anchors, frontend test ids/],
+      ['manifest must keep the verified run map', manifest, /Quest 05 in quests\/quests\.json does not match/,
+        { 'quests/quests.json': JSON.stringify({ ...edited, quests: edited.quests.map(quest => quest.quest === 5
+          ? { ...quest, hve: ['agent:functional-planner'] } : quest) }) }],
+      ['manifest must pin the HVE Core version', manifest, /version 1 quest run manifest for HVE Core 3\.2\.2/,
+        { 'quests/quests.json': JSON.stringify({ ...edited, hveCore: '3.2.1' }) }],
+      ['missing anchor line', manifest, /exactly one standalone HVE-ANCHOR: logic-hold line/,
+        { 'quests/quests.json': runManifest, [logicFile]: logic.replace('// HVE-ANCHOR: logic-hold\n', '') }],
+      ['duplicate anchor line', manifest, /exactly one standalone HVE-ANCHOR: logic-hold line/,
+        { [logicFile]: `${logic}// HVE-ANCHOR: logic-hold\n` }],
+      ['missing frontend test id', manifest, /Missing frontend test id: clock-advance/,
+        { [logicFile]: logic, [uiFile]: ui.replace("'clock-advance', ", '') }],
+      ['brief without its start line', manifest, /Quest 01 brief must show the start line HVE-QUEST 01/,
+        { [uiFile]: ui, [clueFile]: brief.replace('HVE-QUEST 01', 'Start quest 01') }],
+      ['anchor syntax is not a clue marker', manifest, /unique nonblank clue marker/,
+        { [clueFile]: brief, 'quests/clues.json': JSON.stringify(clues.map((clue, index) =>
+          index ? clue : { ...clue, marker: 'HVE-ANCHOR' })) }],
+      ['restore run contract', manifest, null, { 'quests/clues.json': JSON.stringify(clues) }]
+    ]);
+
+    const sha = rel => createHash('sha256').update(fs.readFileSync(path.join(out, rel))).digest('hex');
+    const notRun = { status: 'not-run', references: [] };
+    const receipt = (quest, outcomes) => ({
+      schemaVersion: 1, quest, previousQuest: quest === 1 ? null : quest - 1,
+      gates: { native: notRun, human: notRun, runtime: notRun },
+      artifact: 'ready', artifactSha256: sha(`.hve-walkthrough/0${quest}.md`),
+      limits: ['Only static local files were read.'],
+      outcomes: Object.fromEntries(Object.entries(outcomes).map(([name, file]) =>
+        [name, { finding: `The ${name} evidence is local.`, sources: [{ path: file, line: 1 }] }]))
+    });
+    function questCheck(quest, verdict, status) {
+      const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File', flatReadiness,
+        '-OutputPath', out, '-Quest', String(quest)], { encoding: 'utf8' });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      assert.match(result.stdout + result.stderr, verdict);
+    }
+    write('.hve-walkthrough/01.md', 'Quest one documentation draft.\n');
+    write('.hve-walkthrough/01.json', JSON.stringify(receipt(1,
+      { launch: 'app/web/index.html', 'offline-boundary': 'README.md', 'verified-behavior': 'app/web/index.html' })));
+    questCheck(1, /Quest 01 receipt shape passed for skill:documentation\. Self-reported gates: native=not-run/, 0);
+    questCheck(2, /Missing quest 02 completion receipt/, 1);
+    write('.hve-walkthrough/02.md', 'Quest two architecture research.\n');
+    const unanchored = { presentation: 'app/web/index.html', application: 'README.md', data: 'package.json', unknowns: 'README.md' };
+    write('.hve-walkthrough/02.json', JSON.stringify(receipt(2, unanchored)));
+    questCheck(2, /Quest 02 outcomes must cite at least one of its anchor files/, 1);
+    write('.hve-walkthrough/02.json', JSON.stringify(receipt(2, { ...unanchored, application: logicFile })));
+    questCheck(2, /Quest 02 receipt shape passed/, 0);
+    write('.hve-walkthrough/01.md', 'Quest one documentation draft, edited later.\n');
+    questCheck(1, /does not match artifactSha256/, 1);
+    questCheck(2, /preceding quest's ready, unchanged deliverable/, 1);
+    fs.rmSync(path.join(out, '.hve-walkthrough'), { recursive: true });
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

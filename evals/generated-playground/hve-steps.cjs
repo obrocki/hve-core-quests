@@ -16,6 +16,31 @@ const steps = {
   '12': { required: ['skill:rpi-research', 'skill:rpi-plan', 'skill:rpi-implement', 'skill:rpi-review'] }
 };
 
+// The packaged run map: SKILL.md and Test-QuestReadiness.ps1 must agree with these values.
+const anchorIds = [
+  'ui-entry', 'ui-lookup', 'ui-hold', 'ui-status', 'logic-lookup', 'logic-hold', 'logic-expiry', 'data-store',
+  'conflict-replay', 'conflict-control', 'tests-focused', 'legacy-specimens', 'optional-topology',
+  'trust-boundary', 'feature-claims', 'dependency-notes', 'system-notes', 'persona-cards', 'backlog'
+];
+const questAnchors = {
+  '01': ['ui-entry', 'optional-topology'],
+  '02': ['ui-lookup', 'logic-lookup', 'data-store', 'ui-hold', 'logic-hold'],
+  '03': ['persona-cards', 'system-notes'],
+  '04': ['system-notes', 'backlog'],
+  '05': ['backlog'],
+  '06': ['legacy-specimens', 'optional-topology', 'data-store'],
+  '07': ['conflict-replay', 'conflict-control', 'logic-expiry'],
+  '08': ['trust-boundary', 'data-store'],
+  '09': ['dependency-notes'],
+  '10': ['ui-status', 'ui-hold', 'data-store'],
+  '11': ['feature-claims'],
+  '12': ['tests-focused', 'logic-hold', 'conflict-control']
+};
+const testIds = [
+  'flight-lookup-query', 'flight-lookup-submit', 'flight-results', 'flight-row', 'seat-hold-submit', 'hold-status',
+  'clock-advance', 'data-reset', 'conflict-replay', 'conflict-control', 'conflict-result', 'status-bar'
+];
+
 const models = {
   google: [['gemini-4-neon', 'xhigh', 'long_context'], ['gemini-4-carbon', 'medium']],
   anthropic: [['claude-opus-5.5', 'max', 'long_context'], ['claude-sonnet-5.5', 'medium']],
@@ -37,4 +62,4 @@ function profile(provider) {
   };
 }
 
-module.exports = { plugin, steps, profile };
+module.exports = { plugin, steps, profile, anchorIds, questAnchors, testIds };

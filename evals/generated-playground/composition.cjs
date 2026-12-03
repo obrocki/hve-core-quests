@@ -10,7 +10,7 @@ const {
   authorRoot, localGitEnv, CheckError, requireEvidence, hasFields, playgroundDirectory, localItem,
   readText, readJson, sha256, fileList, reportError
 } = require('./local-files.cjs');
-const { inspectFrontend, observeOfflineStartup } = require('./frontend.cjs');
+const { inspectFrontend, observeOfflineInteractions, observeOfflineStartup } = require('./frontend.cjs');
 
 const pack = path.join(authorRoot, '.github', 'skills', 'legacy-quest-formula');
 const questIds = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
@@ -382,6 +382,7 @@ const checks = {
   'procedural-suite': proceduralSuite,
   'tier-wiring': tierWiring,
   'offline-startup': (root, { chromium }) => observeOfflineStartup(root, chromium),
+  'offline-interactions': (root, { chromium }) => observeOfflineInteractions(root, chromium),
   'dependency-evidence': dependencyEvidence,
   'clue-discovery': clueDiscovery,
   'unseeded-inventory': unseededInventory

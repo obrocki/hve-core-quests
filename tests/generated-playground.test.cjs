@@ -12,6 +12,7 @@ const {
   checkComposition, compositionChecks, compositionReceipt, packFiles, packIdentity, questIds
 } = require('../evals/generated-playground/composition.cjs');
 const { checkBehavior, outcomes } = require('../evals/generated-playground/behavior.cjs');
+const { applyRunContract } = require('./fixtures/run-contract.cjs');
 
 const repo = path.resolve(__dirname, '..');
 const suite = path.join(repo, 'evals', 'generated-playground');
@@ -28,6 +29,7 @@ function temp(t) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, typeof content === 'string' || Buffer.isBuffer(content) ? content : JSON.stringify(content));
   };
+  write.root = root;
   return { root, write };
 }
 
@@ -75,6 +77,7 @@ function structure(write) {
   }
   const evalPath = 'evals/eagledesk-quests/eval.yaml';
   write(evalPath, fs.readFileSync(path.join(repo, evalPath)));
+  applyRunContract(write.root);
   return clues;
 }
 
@@ -100,7 +103,7 @@ test('Vally MockExecutor and all composition graders leave an unconfigured brows
     seen.push([detail.metadata?.check, detail.metadata?.status, detail.evidence]);
   }
   assert.deepEqual(seen.map(([check, status]) => [check, status]), compositionChecks.map(check =>
-    [check, check === 'offline-startup' ? 'not-run' : 'pass']), JSON.stringify(seen));
+    [check, check.startsWith('offline-') ? 'not-run' : 'pass']), JSON.stringify(seen));
   assert.equal((await checkComposition(undefined, 'readiness')).status, 'not-testable');
   assert.equal((await checkComposition(repo, 'readiness')).status, 'fail');
 });
@@ -438,6 +441,54 @@ image.src = 'https://example.invalid/startup-probe.png';\n`);
   assert.equal((await checkComposition(root, 'offline-startup', options)).status, 'fail');
 });
 
+const interactivePage = `<!doctype html><html><body><main>
+<input data-testid="flight-lookup-query" value="EGL"><button type="button" data-testid="flight-lookup-submit">Find</button>
+<ul data-testid="flight-results"></ul><button type="button" data-testid="seat-hold-submit">Hold</button>
+<p data-testid="hold-status" data-state="none"></p><button type="button" data-testid="clock-advance">Advance</button>
+<button type="button" data-testid="data-reset">Reset</button><button type="button" data-testid="conflict-replay">Replay</button>
+<button type="button" data-testid="conflict-control">Control</button><p data-testid="conflict-result" data-state="idle"></p>
+<div data-testid="status-bar"></div></main>
+<script src="../store/a.js"></script><script src="../logic/b.js"></script><script src="c.js"></script></body></html>`;
+
+const interactiveScript = `const $ = id => document.querySelector('[data-testid="' + id + '"]');
+let selected = null;
+const on = (id, fn) => $(id).addEventListener('click', fn);
+on('flight-lookup-submit', () => {
+  $('flight-results').innerHTML = '';
+  for (let i = 0; i < ProbeLogic.count(); i++) {
+    const row = document.createElement('li');
+    row.dataset.testid = 'flight-row';
+    row.textContent = 'EG10' + i;
+    row.addEventListener('click', () => { selected = row.textContent; });
+    $('flight-results').append(row);
+  }
+});
+on('seat-hold-submit', () => { if (selected) $('hold-status').dataset.state = 'held'; });
+on('clock-advance', () => { if ($('hold-status').dataset.state === 'held') $('hold-status').dataset.state = 'expired'; });
+on('data-reset', () => { selected = null; $('hold-status').dataset.state = 'none'; $('conflict-result').dataset.state = 'idle'; });
+on('conflict-replay', () => { $('conflict-result').dataset.state = 'conflict'; });
+on('conflict-control', () => { BROKEN_CONTROL; $('conflict-result').dataset.state = 'serialized'; });
+`;
+
+test('offline interactions follow the packaged test-id sequence and reject a broken step', {
+  skip: !process.env.HVE_QUEST_TEST_CHROMIUM
+}, async t => {
+  const { root, write } = temp(t);
+  frontend(write);
+  write('app/web/index.html', interactivePage);
+  write('app/web/c.js', interactiveScript.replace('BROKEN_CONTROL; ', ''));
+  const options = { chromium: process.env.HVE_QUEST_TEST_CHROMIUM };
+  const passed = await checkComposition(root, 'offline-interactions', options);
+  assert.equal(passed.status, 'pass', passed.evidence);
+  write('app/web/c.js', interactiveScript.replace("if (selected) $('hold-status')", "if (false) $('hold-status')")
+    .replace('BROKEN_CONTROL; ', ''));
+  assert.match((await checkComposition(root, 'offline-interactions', options)).evidence, /Hold did not set hold-status/);
+  write('app/web/c.js', interactiveScript);
+  assert.match((await checkComposition(root, 'offline-interactions', options)).evidence, /Serialized control/);
+  write('app/web/index.html', interactivePage.replace(' data-testid="clock-advance"', ''));
+  assert.match((await checkComposition(root, 'offline-interactions', options)).evidence, /clock-advance/);
+});
+
 function walkthrough(write, id) {
   const references = { application: 'app/logic/b.js', data: 'app/store/a.js' };
   const deliverable = 'A data-free artifact for testing the checker.';
@@ -765,5 +816,5 @@ test('suite specs contain no staged material and dedupe all prompt and turn text
       }
     }
   }
-  assert.equal(hashes.size, 34);
+  assert.equal(hashes.size, 35);
 });
