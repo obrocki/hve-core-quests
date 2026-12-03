@@ -97,6 +97,87 @@ test('the skill separates blocked records, direct tests and unresolved dependenc
   assert.match(prompt, /incomplete integrity evidence alone does not invalidate the offline app or the quests/);
 });
 
+test('model-use guidance distinguishes unaided reading, generation, teaching and maintenance', () => {
+  const readme = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
+  const modes = prompt.split('## Operating modes and model use\n')[1].split('## Safety gate\n')[0];
+  assert.match(readme, /Using Copilot.*uses a model/);
+  assert.doesNotMatch(readme, /no model, sign-in, installation/i);
+  assert.match(modes, /plan entitlements and usage limits/);
+  assert.match(modes, /maintenance, not playground generation/);
+  assert.match(modes, /HVE teaching phase may read the generated source/);
+  assert.match(prompt, /Do not feed generated examples back to a model for generation or checking during the generation phase/);
+  assert.match(prompt, /Do not stage generated or historical material in a model evaluation/);
+  assert.match(prompt, /fallback does not undo model use already incurred/);
+});
+
+test('the formula supplies testable domain seams without pre-solving the implementation quest', () => {
+  const system = prompt.split('## Minimum executable system\n')[1].split('## Walkthrough support\n')[0];
+  for (const requirement of [
+    /three invented flights.*sold-out.*two invented passenger references.*linking passenger, flight and seat/,
+    /expiry releases capacity.*controllable clock.*exact expiry boundary/,
+    /Surface storage read\/write failures.*never clear unrelated browser storage/,
+    /same domain operations with different ordering/,
+    /same application\/data functions directly callable from Node tests without the DOM/,
+    /expiry just before\/at the boundary, reacquisition, reset and the serialized control/,
+    /Separate its diagnostic from the green baseline regression suite/,
+    /add a new targeted test file in Quest 12.*do not ship the fix/
+  ]) assert.match(system, requirement);
+  assert.match(prompt, /Quest 12.*preserve all baseline test files unchanged/);
+  assert.match(prompt, /generated-baseline expectations.*Quest 12 fixes/);
+  assert.match(prompt, /do not retain a fake conflict result/);
+});
+
+test('every quest has substantive generation support and a bounded learner prompt', () => {
+  const support = prompt.split('## Walkthrough support\n')[1].split('## Output contract\n')[0];
+  const rows = [...support.matchAll(/^\| Quest (\d{2}) \| ([^|\n]+) \| ([^|\n]+) \|$/gm)];
+  assert.deepEqual(rows.map(([, id]) => id), numbers);
+  assert.match(support, /three distinct role categories.*two cross-role tensions/);
+  assert.match(support, /at least six items with dependency edges, disputed priorities and unknowns/);
+  assert.match(support, /docs\/walkthrough-support\.md.*exactly one row per quest/);
+  assert.match(support, /future learner deliverables.*do not pre-create them/);
+  assert.match(support, /marker beside a heading, empty function.*does not qualify/);
+  assert.match(prompt, /Create the development manifest, lockfile.*before writing the Quest 09 brief/);
+  assert.match(prompt, /copyable learner prompt.*not just a list of target names/);
+  assert.match(prompt, /objective, allowed reads\/writes, preceding artifact.*required observations, stop conditions/);
+  assert.match(prompt, /three-word minimum is a parser floor/);
+  assert.match(prompt, /bundled checker does not assess their semantic sufficiency/);
+  assert.match(prompt, /YAML `applyTo` globs matching the actual application, evidence, quest and learner-output paths/);
+});
+
+test('each checkpoint self-validates with a bounded, honest repair loop and data-free progress', () => {
+  const readme = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
+  const phases = prompt.split('## Build and check in phases\n')[1].split('## Minimum executable system\n')[0];
+  const loop = phases.split('### Validation, repair and progress\n')[1].split('### Checkpoint 1')[0];
+  const ids = [1, 2, 3, 4].map(n => {
+    const body = phases.split(`### Checkpoint ${n}:`)[1].split('### Checkpoint')[0];
+    const line = body.match(/^Exit validation: (.+?)\./m);
+    assert.ok(line, `Checkpoint ${n} lists its exit validation`);
+    return [...line[1].matchAll(/`([a-z-]+)`/g)].map(([, id]) => id);
+  }).flat();
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ['hold-trace', 'baseline-tests', 'conflict-diagnostic', 'flag-checks', 'readiness', 'regression']) assert.ok(ids.includes(id), id);
+
+  assert.match(loop, /at most \*\*three repair attempts per checkpoint\*\*, shared by all of its checks/);
+  assert.match(loop, /rerun of the checkpoint's full exit validation, not only the failed check/);
+  assert.match(loop, /regression there counts against the current budget/);
+  assert.match(loop, /Stop early when an attempt makes no progress/);
+  assert.match(loop, /`generation: incomplete` with the blocker check id and repairs used; do not start the next checkpoint or a fresh budget/);
+  assert.match(loop, /Never retry these.*safety-gate stops.*missing prerequisite.*dependency license or integrity evidence/);
+  assert.match(loop, /edit, regenerate or bypass the copied checkers/);
+  assert.match(loop, /delete, skip, weaken or rewrite baseline tests/);
+  assert.match(loop, /remove the intentional Quest 12 defect.*replay must still report the invariant violation/);
+  assert.match(loop, /Repair from data-free diagnostics only/);
+  assert.match(loop, /`## Generation checks` table.*never rewrite an earlier failure/s);
+  const progress = loop.match(/```text\n([\s\S]+?)```/)[1].trim().split('\n');
+  for (const line of progress) assert.match(line, /^Checkpoint [1-4]\/4 \| [a-z-]+ \| .*repairs? \d\/3/);
+  for (const [, id] of progress.map(line => line.match(/^Checkpoint \d\/4 \| ([a-z-]+) \| (?:pass|fail) /)).filter(Boolean)) assert.ok(ids.includes(id), id);
+  assert.ok(ids.includes(progress.at(-1).match(/blocker ([a-z-]+)$/)[1]));
+
+  assert.match(prompt, /still fails after this checkpoint's repair budget or cannot be observed, stop at this checkpoint/);
+  assert.match(readme, /up to three targeted repairs per checkpoint/);
+  assert.match(readme, /Validation, repair and progress\]\(\.github\/skills\/legacy-quest-formula\/SKILL\.md#validation-repair-and-progress\)/);
+});
+
 test('only a matching, pinned instruction-evaluation binding reaches the offline stub', t => {
   const route = { model: 'test-model', service: 'test-service', selection: 'pinned', fallback: 'none' };
   const request = { purpose: 'workshop-instruction-evaluation', inputMode: 'unseeded', source: 'procedural-instructions', audience: 'local', route };
