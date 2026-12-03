@@ -14,9 +14,9 @@ This repository contains **workshop instructions**, not a sample dataset or a ru
 ## Start here: instruction-only workshop
 
 > [!TIP]
-> **Boarding call:** no model, sign-in, installation, or sample data is needed.
+> **Boarding call:** you can read these instructions and do the outline activities below unaided. **Using Copilot to generate the playground or work through HVE Core quests uses a model**, with the host's authentication, plan entitlements and usage limits. Local files and an offline app do not make an agent session model-free.
 
-Read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formula/SKILL.md#twelve-quest-sequence) in order. Start with **01 Documentation**: draw the boundary between the offline frontend and an optional service, then write a launch note that explains what does *not* need to be running. For later quests, work from the objectives: sketch a research plan, identify assumptions, or draft acceptance criteria. Mark missing observations as unknown rather than inventing evidence.
+For the **human-only outline path**, read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formula/SKILL.md#twelve-quest-sequence) in order. Start with **01 Documentation**: draw the boundary between the offline frontend and an optional service, then write a launch note that explains what does *not* need to be running. For later quests, work from the objectives: sketch a research plan, identify assumptions, or draft acceptance criteria. Mark missing observations as unknown rather than inventing evidence. This is preparation, not a completed source-based walkthrough or native HVE execution. Asking Copilot to do it is still model use; no particular free or paid plan is promised here.
 
 ### The twelve quests
 
@@ -34,17 +34,17 @@ Read the [quest sequence and HVE practice map](.github/skills/legacy-quest-formu
 | 08 | 🛡️ Security | Mark a trust boundary on the architecture diagram and explain a control. |
 | 09 | 📦 Supply chain | List what you would check before accepting a dependency. |
 | 10 | ⌨️ Accessibility and privacy | Plan a keyboard-only walkthrough and a data-minimization check. |
-| 11 | 🧪 Responsible AI and experiments | Define a measure and a stopping condition before an experiment. |
+| 11 | 🧪 Responsible AI and experiments | Assess whether AI is justified; define reconsideration criteria or a measure and stop condition. |
 | 12 | 🛠️ Implementation, review and reporting | Draft acceptance criteria and distinguish planned work from observed results. |
 
 ## Generate a local playground
 
 > [!IMPORTANT]
-> **Pre-flight check.** Local means the exercise files stay on your machine, not that the model runs there. Use the service only if your agreements and policies permit teaching this audience. If they require a particular route, fallback, isolation or independent verification, satisfy that requirement first; if you cannot, use the instruction-only workshop. Otherwise, settings Copilot Chat does not expose are recorded as unobserved, not treated as a reason to stop.
+> **Pre-flight check.** Local describes the output location and application runtime, not where Copilot inference occurs. Generation uses a model, and separately permitted HVE teaching sessions submit scoped source/evidence to their model service. Use the service only if your agreements and policies permit teaching this audience. If they require a particular route, fallback, isolation or independent verification, satisfy that requirement first; if you cannot, use the unaided instruction-only workshop. Otherwise, settings Copilot Chat does not expose are recorded as unobserved, not treated as a reason to stop.
 
 The origin inventory records the service category you know (organization-managed, third-party-managed or on-device), which does not require host telemetry. If neither you nor the host can state it, the inventory records the literal `unobserved` category. That records missing evidence, not a verified origin, policy satisfaction or clearance. Readiness checkers from packs before this change reject `unobserved`; validate an output with the checkers copied from the same pack.
 
-1. 📁 Copy only the [four-file formula directory](.github/skills/legacy-quest-formula/) under `.github/skills/` in a fresh workspace. Start a new chat there with no attachments, prior examples or retrieved sources. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) separately if you will use its tools for the quests.
+1. 📁 Copy only the [four-file formula directory](.github/skills/legacy-quest-formula/) under `.github/skills/` in a fresh workspace. Start a new chat there with no attachments, prior examples or retrieved sources. Check the [validation prerequisites](#what-each-path-needs) before generating: direct Node tests and browser observations are needed at Checkpoint 2, not just at handoff. [Install HVE Core](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) separately if you will use its tools for the quests.
 2. ✍️ Replace the placeholders below with a label you invent for this run and a **new or empty local directory outside the workspace and formula checkout**. Send both lines as one Copilot Chat message if the confirmation is true. `airline-name` and a three-uppercase-letter `airline-code` are optional invented labels. Do not supply examples; there is no seeded mode, even for maintainers.
 
    ```text
@@ -54,12 +54,18 @@ The origin inventory records the service category you know (organization-managed
 
    An equivalent explicit confirmation for this run works too. If you omit it, the skill asks once before writing; if you decline or cannot confirm, it does not generate. No credentials or legal documents are needed in chat. Confirmation covers only this use, not live evaluation, use by another HVE tool or release.
 
-3. 🌐 In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Follow the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
-4. 📸 Capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
+3. 🌐 In the new destination, open `app/web/index.html` directly in a browser. No backend, container, network or npm installation is needed for the frontend. Complete the generation checks and twelve-row `docs/walkthrough-support.md` review before following the generated `README.md` link to quest 01. Any connected stack has separate local setup instructions.
+4. 📸 During validation, capture the **new local interface** for the generated guide, excluding other windows and personal information. Store it only in the destination at `docs/images/eagledesk.png` and record its origin alongside the other artifacts. Do not use an archived image or attach the capture to a public branch, issue or workshop handout.
+
+The formula requires a connected exercise, not merely a page that opens: flight/passenger/hold state, inventory and expiry transitions, deterministic conflict/control diagnostics, preserved-behavior tests, and an unresolved bounded defect for the final implementation quest. Invented role tensions, discussion notes, candidate backlog, legacy specimens and feature/dependency inventories give the agents material to investigate without supplying finished answers. The [minimum system and per-quest support contract](.github/skills/legacy-quest-formula/SKILL.md#minimum-executable-system) defines that depth; a structural checker pass alone does not establish it.
+
+Generation validates as it goes. Each of the four checkpoints ends with named local checks; the agent may make up to three targeted repairs per checkpoint, rerunning all of that checkpoint's checks each time, and posts a one-line result per check, such as `Checkpoint 2/4 | hold-trace | pass | exit 0 | - | repair 1/3`. Gate stops, missing tools or observers and dependency-evidence gaps are not retried. Repairs may not weaken tests or checkers or remove the intentional final-quest defect. When the budget runs out, generation stops as incomplete and keeps the partial work for your decision. The generated README keeps every check's status history. See [Validation, repair and progress](.github/skills/legacy-quest-formula/SKILL.md#validation-repair-and-progress).
 
 ### Run the quests with HVE Core
 
-Each generated brief ends with a **Run with HVE Core** section: a start line such as `HVE-QUEST 01`, the HVE Core 3.2.2 agent or skill to use, the `HVE-ANCHOR:` source lines to read first, and where to write the deliverable and receipt. `quests/quests.json` holds the same map for agents. The [run map](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-map) lists all twelve; for example, Quest 01 uses the `documentation` skill and Quest 06 the `system-architecture-reviewer` agent, then the `adr-author` skill. Stable `data-testid` handles let a person, agent or browser tool exercise lookup, hold, expiry, reset and the conflict control, not just startup.
+Each generated brief ends with a copyable **Run with HVE Core** prompt: a start line such as `HVE-QUEST 01`, the HVE Core 3.2.2 agent or skill to use, the `HVE-ANCHOR:` source lines to read first, permitted changes, observations, stop conditions, and where to write the deliverable and receipt. `quests/quests.json` holds the same map for agents. The [run map](.github/skills/legacy-quest-formula/SKILL.md#hve-core-run-map) lists all twelve; for example, Quest 01 uses the `documentation` skill and Quest 06 the `system-architecture-reviewer` agent, then the `adr-author` skill. Stable `data-testid` handles let a person, agent or browser tool exercise lookup, hold, expiry, reset and the conflict control, not just startup.
+
+Before learner edits, establish the [local Git baseline and evidence controls](.github/skills/legacy-quest-formula/SKILL.md#learner-baseline-and-evidence-controls), with no remotes and independently held commit pins. Confirm eligibility for HVE teaching separately from generation, and check the installed targets and human gates. A full learning route is provided, but unavailable native tools or approvals remain explicit blockers, not simulated completions. Only Quest 12 changes application source; it adds targeted tests while preserving baseline tests. Its repaired behavior is assessed against the chosen acceptance criteria, not a requirement to keep the original defect.
 
 🗺️ **Flight plan:** each gate lists the HVE Core 3.2.2 agents (🤖) and skills (🧰) it calls, in order. Quest 01 is boarding.
 
@@ -99,7 +105,7 @@ flowchart LR
 After each quest, write `.hve-walkthrough/NN.md` and `NN.json` in the output and run its exit check from the output directory:
 
 ```powershell
-pwsh scripts/Test-QuestReadiness.ps1 -OutputPath . -Quest 1
+pwsh -NoProfile -File scripts/Test-QuestReadiness.ps1 -OutputPath . -Quest 1
 ```
 
 > [!NOTE]
@@ -144,12 +150,12 @@ Everything outside the skill folder is repository metadata, documentation or the
 
 | Path | Needs | Does not need |
 |---|---|---|
-| 📖 Instruction-only workshop | This README and the skill text. | A model, sign-in, installation or sample data. |
-| 💾 Generate an output | The four-file pack in a fresh eligible Copilot Chat workspace and the run confirmation. | This repository's npm manifest, tests or evaluation results. |
+| 📖 Unaided instruction-only workshop | A human reading this README and skill text and writing outlines without Copilot. | Copilot/model access or a generated application; this is not native quest execution. |
+| 💾 Generate an output | The four-file pack in a fresh eligible Copilot workspace, applicable service access/usage entitlement, and the run confirmation. Uses a model. | This repository's npm manifest, tests or evaluation results. |
 | 🌐 Open the generated frontend | A local browser. | A backend, container, network or npm installation. |
-| ✅ Validate the generated output (Checkpoint 4) | PowerShell 7, Node.js 22.14+ with npm for the output's own locked `@microsoft/vally-cli` 0.20.0, and a trusted local browser or eligible human for offline interaction and capture. | This repository's workbench. |
+| ✅ Validate the generated output (Checkpoints 2-4) | PowerShell 7, Node.js 22.14+ with npm for the output's own locked `@microsoft/vally-cli` 0.20.0, and a trusted local browser or eligible human for offline interaction, capture and walkthrough-support review. | This repository's workbench; the checks themselves use no model. |
 | 🔧 Author workbench ([maintainer checks](#maintainer-checks)) | Node.js 22.14+, npm, PowerShell 7 and this checkout's locked devDependencies. | A model run or a generated output; tests use synthetic local fixtures. |
-| 🧭 Native HVE Core quest practice | A separate [HVE Core installation](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md) on an eligible path. | The author workbench. |
+| 🧭 Native HVE Core quest practice | A separate [HVE Core installation](https://github.com/microsoft/hve-core/blob/main/docs/getting-started/install.md), eligible Copilot model access, the generated source/evidence, local validation tools and Git for pinned learner history. | The author workbench; local app execution does not remove model usage. |
 
 > [!NOTE]
 > Restoring locked packages may need access to a package registry or a local mirror, depending on your environment. A missing tool, package or browser leaves the affected check `not-run` or unavailable and the output incomplete; it is never reported as Pass.
@@ -177,7 +183,7 @@ pwsh .github/skills/legacy-quest-formula/scripts/Test-QuestReadiness.ps1 -Output
 
 The [validation checkpoint](.github/skills/legacy-quest-formula/SKILL.md#checkpoint-4-static-validation-and-offline-observation) explains what these results mean. Missing provenance in an older output means origin unknown; do not reconstruct it to make a check pass.
 
-Author regressions check the exact four-file boundary, self-contained links, retained safety/quest contracts, agreement of the skill's run map, anchors and test ids with the checker and author run data, unique static grader names and checker behavior from an isolated pack. They do not prove that a new generation obeys the prompt. Historical suites that failed before executing probes provide no model-quality score. Counts reported from earlier runs belong to their own activity, prompt, revision and denominator; they are not pooled into a consistency or pass rate. Matched fresh-generation comparisons and native HVE walkthroughs need independently verified clean context and an approved use/route; the current live-evaluation entry remains disabled. Report artifact results, native workflow status, human approvals and runtime observations separately rather than claiming the checks guarantee a completed HVE lifecycle.
+Author regressions check the exact four-file boundary, self-contained links, retained safety/quest and minimum-system instructions, twelve-quest support coverage, agreement of the skill's run map, anchors and test ids with the checker and author run data, unique static grader names and checker behavior from an isolated pack. They do not prove that a new generation obeys the prompt or has adequate evidence behind its anchors. Historical suites that failed before executing probes provide no model-quality score. Counts reported from earlier runs belong to their own activity, prompt, revision and denominator; they are not pooled into a consistency or pass rate. Matched fresh-generation comparisons and native HVE walkthroughs need independently verified clean context and an approved use/route; the current live-evaluation entry remains disabled. Report artifact results, native workflow status, human approvals and runtime observations separately rather than claiming the checks guarantee a completed HVE lifecycle.
 
 ### Release receipt
 
