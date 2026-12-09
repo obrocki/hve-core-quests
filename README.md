@@ -67,6 +67,12 @@ Each generated brief ends with a copyable **Run with HVE Core** prompt: a start 
 
 Before learner edits, establish the [local Git baseline and evidence controls](.github/skills/legacy-quest-formula/SKILL.md#learner-baseline-and-evidence-controls), with no remotes and independently held commit pins. Confirm eligibility for HVE teaching separately from generation, and check the installed targets and human gates. A full learning route is provided, but unavailable native tools or approvals remain explicit blockers, not simulated completions. Only Quest 12 changes application source; it adds targeted tests while preserving baseline tests. Its repaired behavior is assessed against the chosen acceptance criteria, not a requirement to keep the original defect.
 
+**Local-only remains the default.** Q03 produces persona hypotheses, Q04 unsigned BRD/PRD proposals, and Q05 tracker-neutral ranking. Separate opt-in can enable real workshop participant conversation, governed workshop-owner review/sign-off, or authorized read-only discovery for a concrete PRD in a confirmed supported training target, respectively. None permits remote writes or external disclosure of workshop content. Q11's deterministic/no-AI no-go is a valid scoped recommendation, not completed RAI or an authorized, designed or executed experiment.
+
+Generated briefs and walkthrough support include [native pause/resume cards](.github/skills/legacy-quest-formula/SKILL.md#native-pause-and-resume): the unresolved question/phase, entitled role, evidence, exact quest-owned files/effects, fallback and resume point. Real responses must precede continuation; no pre-filled consents or synthetic sign-offs. The run map includes canonical paired BRD/PRD documents and state, with narrowly scoped governed outputs. Resume preserves the predecessor, attempt and prior evidence; a committed quest rerun is a separate pinned attempt, not a rewrite.
+
+Q07 collects its **own fresh conflict/control pair** within the attempt on the same pinned pre-fix predecessor. Both diagnostics must exit 0 and only the conflict run detects the violation. Q04 or other historical traces remain context, not fresh execution. Q12 still requires a failing red test, then the same test green and passing preservation checks.
+
 🗺️ **Flight plan:** each gate lists the HVE Core 3.2.2 agents (🤖) and skills (🧰) it calls, in order. Quest 01 is boarding.
 
 ```mermaid
@@ -109,7 +115,7 @@ pwsh -NoProfile -File scripts/Test-QuestReadiness.ps1 -OutputPath . -Quest 1
 ```
 
 > [!NOTE]
-> It checks the receipt's shape, digests, cited source lines, anchor coverage and the preceding quest. Native, human and runtime gates are self-reported; a pass does not verify invocation, workflow completion, human decisions, runtime behavior or competency. If your installed HVE Core is not 3.2.2, verify each named agent or skill before use.
+> It checks the receipt's shape, digests, cited source lines, anchor coverage, preceding quest and declared runtime exit patterns. Native, human and runtime gates are self-reported; a pass does not independently attest freshness, invocation, workflow completion, human decisions, runtime behavior or competency. Exercise exit checks, human decisions and native completion remain separate. If your installed HVE Core is not 3.2.2, verify each named agent or skill before use.
 
 ### Three-tier reservation system
 

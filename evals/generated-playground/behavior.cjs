@@ -79,8 +79,8 @@ function checkRunRecords(quest, runs, runtime) {
     Number.isInteger(value.exit) && value.exit >= 0;
   if (quest === '07') {
     requireEvidence(hasFields(runs, ['conflict', 'control']) && record(runs.conflict) && record(runs.control) &&
-      runs.conflict.detected === true && runs.control.detected === false,
-    'Reported reproduction and control observations do not discriminate the conflict.');
+      runs.conflict.exit === 0 && runs.control.exit === 0 && runs.conflict.detected === true && runs.control.detected === false,
+    'Reported reproduction and control observations must both exit 0 and discriminate the conflict.');
   } else {
     requireEvidence(hasFields(runs, ['red', 'green', 'regression']) && Object.values(runs).every(record) &&
       runs.red.exit !== 0 && runs.green.exit === 0 && runs.regression.exit === 0 &&

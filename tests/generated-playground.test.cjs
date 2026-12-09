@@ -548,7 +548,7 @@ test('all twelve artifact graders reject missing or incomplete evidence without 
   }
 });
 
-test('behavioral graders reject self-citations, fake controls and a changed red/green command', t => {
+test('behavioral graders reject self-citations, failed diagnostics, fake controls and invalid red/green runs', t => {
   const { root, write } = temp(t);
   frontend(write);
   const receipts = Object.fromEntries(questIds.map(quest => [quest, walkthrough(write, quest)]));
@@ -565,10 +565,31 @@ test('behavioral graders reject self-citations, fake controls and a changed red/
   write('.hve-walkthrough/07.json', reproduction);
   assert.equal(checkBehavior(root, '07').status, 'not-testable');
   reproduction.gates.runtime = saved;
-  reproduction.runs.control.detected = true;
-  write('.hve-walkthrough/07.json', reproduction);
-  assert.match(checkBehavior(root, '07').evidence, /do not discriminate/);
+  for (const [conflictExit, controlExit, conflictDetected, controlDetected, status] of [
+    [0, 0, true, false, 'pass'],
+    [1, 0, true, false, 'fail'],
+    [0, 2, true, false, 'fail'],
+    [0, 0, false, false, 'fail'],
+    [0, 0, true, true, 'fail']
+  ]) {
+    Object.assign(reproduction.runs.conflict, { exit: conflictExit, detected: conflictDetected });
+    Object.assign(reproduction.runs.control, { exit: controlExit, detected: controlDetected });
+    write('.hve-walkthrough/07.json', reproduction);
+    const result = checkBehavior(root, '07');
+    assert.equal(result.status, status, result.evidence);
+    if (status === 'fail') assert.match(result.evidence, /must both exit 0 and discriminate/);
+  }
   const delivery = receipts['12'];
+  for (const [red, green, regression, status] of [
+    [1, 0, 0, 'pass'], [0, 0, 0, 'fail'], [1, 1, 0, 'fail'], [1, 0, 1, 'fail']
+  ]) {
+    delivery.runs.red.exit = red;
+    delivery.runs.green.exit = green;
+    delivery.runs.regression.exit = regression;
+    write('.hve-walkthrough/12.json', delivery);
+    assert.equal(checkBehavior(root, '12').status, status);
+  }
+  delivery.runs.regression.exit = 0;
   delivery.runs.red.command = 'unrelated command';
   write('.hve-walkthrough/12.json', delivery);
   assert.match(checkBehavior(root, '12').evidence, /one test command/);
