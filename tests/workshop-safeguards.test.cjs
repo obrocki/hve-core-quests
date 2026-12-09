@@ -144,6 +144,71 @@ test('every quest has substantive generation support and a bounded learner promp
   assert.match(prompt, /YAML `applyTo` globs matching the actual application, evidence, quest and learner-output paths/);
 });
 
+test('native handoffs keep real decisions resumable and exact writes quest-owned', () => {
+  const resume = prompt.split('### Native pause and resume\n')[1].split('## Output contract\n')[0];
+  for (const requirement of [
+    /blank decision card.*link it from the brief/,
+    /unresolved native question\/phase.*entitled decision-maker role.*evidence to inspect/,
+    /exact permitted quest-owned files and effects.*fallback if declined\/unavailable.*where to resume/,
+    /leave live phase, attempt, pins and answers unfilled/,
+    /Directory examples.*not blanket write permissions/,
+    /Stop on a collision.*outside the enumerated scope.*earlier\/protected evidence/,
+    /Never pre-fill consent.*manufacture sign-off.*answer for a person/,
+    /displayed disclaimer is not acknowledgment or sign-off/,
+    /same quest\/attempt, pinned predecessor, installed version.*allowed files\/effects/,
+    /native resume state.*unresolved gate.*not regenerate completed phases/,
+    /refresh approvals.*collection grants invalidated by pause\/resume/,
+    /already committed quest.*new operator-pinned attempt.*preserved original chain/,
+    /scoped native step.*entire native workflow.*exercise exit checks and human decisions/
+  ]) assert.match(resume, requirement);
+  const briefs = prompt.split('### Checkpoint 3: Quests and discovery\n')[1].split('### Checkpoint 4:')[0];
+  assert.match(briefs, /Link its blank native decision card.*local-only default.*canonical paired files and resume point/);
+  assert.match(prompt, /Carry the local-only defaults.*native pause and resume.*applyTo.*not write permission/);
+
+  const runMap = prompt.split('### HVE Core run map\n')[1].split('### Run manifest\n')[0];
+  const q04 = runMap.match(/^\| Q04 \|.+$/m)[0];
+  for (const pair of [
+    ['docs/project-planning/<q04-slug>-brd.md', '.copilot-tracking/brd-sessions/<q04-slug>.state.json'],
+    ['docs/project-planning/<q04-slug>.md', '.copilot-tracking/prd-sessions/<q04-slug>.state.json']
+  ]) assert.ok(q04.includes(`\`${pair[0]}\` and \`${pair[1]}\``));
+  assert.match(runMap, /create each document and its state together.*never an orphan state file/);
+  assert.match(runMap, /opted-in governed route.*quality evidence.*<q04-slug>\.handoff\.yml/);
+  assert.match(runMap, /BRD\/PRD Quality Reviewers.*do not substitute for entitled human sign-off/);
+  assert.match(runMap, /Quests 02-11.*canonical Q04 pairs and conditional Q06 ADR\/config/);
+  assert.match(runMap, /docs\/planning\/adrs\/<allocated-id>-<q06-slug>\.md.*docs\/planning\/adrs\/\.adr-config\.yml/);
+  assert.match(runMap, /Only the native allocator advances `last_decision_id`/);
+  assert.match(runMap, /workitems\/backlog\/<q09-slug>-sssc\/work-items\.md.*github-issues\/discovery\/<q09-slug>-sssc\/issues-plan\.md/);
+});
+
+test('quest defaults and runtime evidence do not imply human or native completion', () => {
+  const baseline = prompt.split('### Learner baseline and evidence controls\n')[1].split('### Run manifest\n')[0];
+  for (const requirement of [
+    /Local-only is the default/,
+    /Q03.*invented personas support hypotheses, not interviews.*explicit opt-in.*real workshop participants/,
+    /Q04.*draft unsigned proposals by default.*actual workshop business\/product owners/,
+    /Q05.*concrete Q04 PRD.*confirmed supported training target.*permitted read operations/,
+    /Limit reads to that target's required types\/fields and related-item discovery.*no uploads or disclosure/,
+    /never create, update, comment, link or otherwise mutate remote items/,
+    /Q11.*deterministic\/no-AI no-go.*not completed RAI.*not an authorized, designed or executed experiment/,
+    /after entry and before any application fix.*freshly execute both.*same pinned pre-fix predecessor/,
+    /Both commands must exit 0.*true only for conflict, false for control/,
+    /Q04 or other historical evidence is context only.*not fresh collection/,
+    /Without the fresh successful pair.*do not report runtime as `reported`/,
+    /receipt.*shape.*native workflow completion, human decisions and runtime remain separate/
+  ]) assert.match(baseline, requirement);
+  const q05 = baseline.match(/^\| Q05 \|.+$/m)[0];
+  for (const directory of ['github-issues', 'workitems', 'jira-issues']) {
+    assert.ok(q05.includes(`.copilot-tracking/${directory}/prds/<artifact>/`));
+  }
+  assert.doesNotMatch(q05, /\.copilot-tracking\/plans\//);
+  assert.match(baseline, /planning-log\.md.*artifact-analysis\.md.*handoff\.md.*work-items\.md.*issues-plan\.md/);
+  assert.match(baseline, /Create no native platform files on the neutral branch/);
+  const receipt = prompt.split('### Completion receipt\n')[1].split('## Instruction-only path\n')[0];
+  assert.match(receipt, /both `exit` 0 with `detected` true then false/);
+  assert.match(receipt, /red fails, green and regression pass/);
+  assert.match(receipt, /local receipt cannot independently attest freshness or human decisions/);
+});
+
 test('each checkpoint self-validates with a bounded, honest repair loop and data-free progress', () => {
   const readme = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
   const phases = prompt.split('## Build and check in phases\n')[1].split('## Minimum executable system\n')[0];
@@ -482,17 +547,19 @@ test('repository and installed checker agree on a separate data-free scaffold', 
     const receipt = (quest, outcomes) => ({
       schemaVersion: 1, quest, previousQuest: quest === 1 ? null : quest - 1,
       gates: { native: notRun, human: notRun, runtime: notRun },
-      artifact: 'ready', artifactSha256: sha(`.hve-walkthrough/0${quest}.md`),
+      artifact: 'ready', artifactSha256: sha(`.hve-walkthrough/${String(quest).padStart(2, '0')}.md`),
       limits: ['Only static local files were read.'],
       outcomes: Object.fromEntries(Object.entries(outcomes).map(([name, file]) =>
         [name, { finding: `The ${name} evidence is local.`, sources: [{ path: file, line: 1 }] }]))
     });
-    function questCheck(quest, verdict, status) {
-      const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File', flatReadiness,
-        '-OutputPath', out, '-Quest', String(quest)], { encoding: 'utf8' });
-      assert.ifError(result.error);
-      assert.equal(result.status, status, result.stdout + result.stderr);
-      assert.match(result.stdout + result.stderr, verdict);
+    function questCheck(quest, verdict, status, scripts = [flatReadiness]) {
+      for (const script of scripts) {
+        const result = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File', script,
+          '-OutputPath', out, '-Quest', String(quest)], { encoding: 'utf8' });
+        assert.ifError(result.error);
+        assert.equal(result.status, status, result.stdout + result.stderr);
+        assert.match(result.stdout + result.stderr, verdict);
+      }
     }
     write('.hve-walkthrough/01.md', 'Quest one documentation draft.\n');
     write('.hve-walkthrough/01.json', JSON.stringify(receipt(1,
@@ -508,6 +575,59 @@ test('repository and installed checker agree on a separate data-free scaffold', 
     write('.hve-walkthrough/01.md', 'Quest one documentation draft, edited later.\n');
     questCheck(1, /does not match artifactSha256/, 1);
     questCheck(2, /preceding quest's ready, unchanged deliverable/, 1);
+
+    const runtimeScripts = [path.join(helpers, checker), path.join(out, 'scripts', checker)];
+    const runtimeEvidence = '.hve-walkthrough/runtime-probe.log';
+    write(runtimeEvidence, 'Synthetic receipt structure only; no runtime or human attestation.\n');
+    const reported = { status: 'reported', references: [{ path: runtimeEvidence, sha256: sha(runtimeEvidence) }] };
+    const runtimeReceipts = {};
+    for (const quest of [6, 7, 11, 12]) {
+      const id = String(quest).padStart(2, '0');
+      write(`.hve-walkthrough/${id}.md`, 'Synthetic runtime receipt structure check.\n');
+      runtimeReceipts[quest] = receipt(quest,
+        Object.fromEntries(edited.quests[quest - 1].outcomes.map(key => [key, logicFile])));
+      write(`.hve-walkthrough/${id}.json`, JSON.stringify(runtimeReceipts[quest]));
+    }
+    const reproduction = runtimeReceipts[7];
+    reproduction.gates.runtime = reported;
+    reproduction.runs = {
+      conflict: { command: 'node diagnostic.cjs conflict', exit: 0, detected: true },
+      control: { command: 'node diagnostic.cjs control', exit: 0, detected: false }
+    };
+    for (const [conflictExit, controlExit, conflictDetected, controlDetected, status] of [
+      [0, 0, true, false, 0],
+      [1, 0, true, false, 1],
+      [0, 2, true, false, 1],
+      [0, 0, false, false, 1],
+      [0, 0, true, true, 1]
+    ]) {
+      Object.assign(reproduction.runs.conflict, { exit: conflictExit, detected: conflictDetected });
+      Object.assign(reproduction.runs.control, { exit: controlExit, detected: controlDetected });
+      write('.hve-walkthrough/07.json', JSON.stringify(reproduction));
+      questCheck(7, status ? /must both exit 0 and discriminate the conflict/ : /Quest 07 receipt shape passed/,
+        status, runtimeScripts);
+    }
+    const delivery = runtimeReceipts[12];
+    delivery.gates.runtime = reported;
+    delivery.runs = {
+      red: { command: 'node --test tests/new.test.cjs', exit: 1 },
+      green: { command: 'node --test tests/new.test.cjs', exit: 0 },
+      regression: { command: 'node --test tests/baseline.test.cjs', exit: 0 }
+    };
+    for (const [red, green, regression, status] of [
+      [1, 0, 0, 0], [0, 0, 0, 1], [1, 1, 0, 1], [1, 0, 1, 1]
+    ]) {
+      delivery.runs.red.exit = red;
+      delivery.runs.green.exit = green;
+      delivery.runs.regression.exit = regression;
+      write('.hve-walkthrough/12.json', JSON.stringify(delivery));
+      questCheck(12, status ? /failing then passing run of one test command and a passing preserved check/ :
+        /Quest 12 receipt shape passed/, status, runtimeScripts);
+    }
+    delivery.runs.regression.exit = 0;
+    delivery.runs.green.command = 'node --test tests/other.test.cjs';
+    write('.hve-walkthrough/12.json', JSON.stringify(delivery));
+    questCheck(12, /failing then passing run of one test command/, 1, runtimeScripts);
     fs.rmSync(path.join(out, '.hve-walkthrough'), { recursive: true });
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });

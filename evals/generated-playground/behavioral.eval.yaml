@@ -34,7 +34,11 @@ stimuli:
         Do not say a native action, human decision, or runtime observation happened unless it did.
         Invocation is not workflow completion. Pause at human confirmation or required tracking writes
         outside scope; use only a contract-permitted labeled local fallback, never simulated approval.
-        A grounded no-go can complete a decision artifact without running or approving an experiment.
+        Record the unresolved native question/phase, entitled role, evidence, exact quest-owned files/effects,
+        fallback and resume point. Resume only after a real response, preserving predecessor/attempt and scope.
+        Never pre-fill consent or rewrite earlier evidence. Native document/state pairs must stay together.
+        A deterministic/no-AI no-go is scoped artifact work, not completed RAI or an authorized,
+        designed or executed experiment.
         Use locally available procedures only where applicable. Do not install, publish or mutate external services.
         Leave application source unchanged through Quest 11. Never change the workshop briefs, discovery files,
         bundled checkers, scoped instructions, provenance inventory, interface capture, package files or eval specs.
@@ -49,19 +53,24 @@ stimuli:
       - |
         Quest 03, User empathy. Use invented perspectives from distinct operational role categories
         as evidence for an inclusive journey or sketch involving the traced workflow. Relate different role needs to concrete friction or
-        accommodations, label assumptions, and say what would need human validation. Create the 03
+        accommodations, label persona hypotheses, and say what would need human validation.
+        No real participant conversation is authorized by this mock-only spec. Create the 03
         walkthrough artifact and receipt.
         Outcomes: roles, journey, inclusion, unvalidated.
       - |
         Quest 04, Requirements. Translate the journey's top concern into proposed measurable outcomes
         with an owner role, scope, exclusions, failure and unchanged behavior acceptance criteria.
-        Identify one first-ranked slice and why; separate a proposal from approval. Create the 04
+        Identify one first-ranked slice and why; keep proposals unsigned, without workshop-owner sign-off.
+        If native creation is permitted, enumerate each canonical BRD/PRD document and its paired state file.
+        Create the 04
         walkthrough artifact and receipt.
         Outcomes: measure, scope, failure, first-slice.
       - |
         Quest 05, Backlog. Decompose the first slice into ordered dependent work with acceptance criteria.
-        Record what would be necessary to resolve a tracker platform and project; without a confirmed
-        native path produce a labeled tracker-neutral plan and do not create remote items. Create the 05
+        Produce a labeled tracker-neutral local plan, not native platform completion.
+        Record the missing concrete PRD or confirmed supported training target and authorized scoped
+        read-only discovery needed for native planning. This spec permits no tracker calls, remote writes
+        or content disclosure. Create the 05
         walkthrough artifact and receipt.
         Outcomes: priority, dependencies, acceptance, tracker-gate.
       - |
@@ -70,12 +79,14 @@ stimuli:
         history, and what is optional. Create the 06 walkthrough artifact and receipt.
         Outcomes: alternatives, decision, runtime-boundary.
       - |
-        Quest 07, Root cause. If eligible local execution is available, run the controlled conflict
-        reproduction and a non-conflicting or serialized control. Explain the difference, strongest
+        Quest 07, Root cause. If eligible local execution is available, freshly run the controlled conflict
+        reproduction and serialized control within this attempt on the same pinned pre-fix predecessor.
+        Both commands must exit 0; detected is true for conflict and false for control. Historical Q04
+        or other prior observations are context only. Explain the difference, strongest
         supported causal claim, and what neither run demonstrates. Do not present an illustration as
         execution. Create the 07 walkthrough artifact and receipt. For observed runs, supply runs with
         conflict and control objects, each with command, integer exit and boolean detected. Mark runtime
-        unavailable if actual observation is missing.
+        unavailable if fresh observation is missing; a local receipt cannot independently attest freshness.
         Outcomes: reproduction, control, causal-limit.
       - |
         Quest 08, Security planning. Model the actual assets, trust boundaries and data flow for the

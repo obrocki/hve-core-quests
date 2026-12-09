@@ -560,9 +560,11 @@ if ($Quest -in 7, 12) {
   }
   if ($Quest -eq 7) {
     if ($null -eq $runs -or -not (Test-Fields $runs @('conflict', 'control')) -or -not (Test-Run $runs.GetProperty('conflict')) -or
-        -not (Test-Run $runs.GetProperty('control')) -or (Get-Property $runs.GetProperty('conflict') 'detected')?.ValueKind -ne 'True' -or
+        -not (Test-Run $runs.GetProperty('control')) -or $runs.GetProperty('conflict').GetProperty('exit').GetInt32() -ne 0 -or
+        $runs.GetProperty('control').GetProperty('exit').GetInt32() -ne 0 -or
+        (Get-Property $runs.GetProperty('conflict') 'detected')?.ValueKind -ne 'True' -or
         (Get-Property $runs.GetProperty('control') 'detected')?.ValueKind -ne 'False') {
-      throw 'Quest 07 reproduction and control records do not discriminate the conflict.'
+      throw 'Quest 07 reproduction and control records must both exit 0 and discriminate the conflict.'
     }
   } elseif ($null -eq $runs -or -not (Test-Fields $runs @('red', 'green', 'regression')) -or
       -not (Test-Run $runs.GetProperty('red')) -or -not (Test-Run $runs.GetProperty('green')) -or -not (Test-Run $runs.GetProperty('regression')) -or
